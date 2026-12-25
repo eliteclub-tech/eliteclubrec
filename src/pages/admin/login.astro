@@ -1,0 +1,165 @@
+---
+import '@/styles/global.css';
+import SEOHead from '@/components/common/SEOHead.astro';
+import BrandLogo from '@/components/common/BrandLogo.astro';
+import ThemeToggle from '@/components/common/ThemeToggle.astro';
+import { safeInternalPath } from '@/lib/utils/security';
+
+const nextTarget = safeInternalPath(Astro.url.searchParams.get('next'), '/admin');
+
+if (Astro.locals.user && Astro.locals.isAdmin) {
+  return Astro.redirect(nextTarget);
+}
+
+const isConfigured = Astro.locals.supabaseConfigured;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEOHead
+      title="Admin Sign In — Elite Club"
+      description="Authorized administrator sign-in for Elite Club."
+      noindex={true}
+    />
+  </head>
+  <body class="min-h-screen flex flex-col bg-background text-on-background antialiased">
+    <header class="px-4 md:px-6 py-4 flex items-center justify-between max-w-7xl w-full mx-auto">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-on-surface-variant hover:text-primary"
+      >
+        &larr; Back to Elite
+      </a>
+      <ThemeToggle id="login-theme-toggle" />
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-4 py-12">
+      <div
+        class="w-full max-w-md rounded-3xl bg-surface-lowest border border-outline-variant shadow-ambient p-8 flex flex-col gap-6"
+      >
+        <div class="flex flex-col items-center text-center gap-3">
+          <BrandLogo size="lg" />
+          <div>
+            <h1 class="font-headline text-2xl text-on-surface">Administrator Sign In</h1>
+            <p class="text-sm text-on-surface-variant mt-1">
+              Restricted to authorized Elite club administrators. No public sign-up.
+            </p>
+          </div>
+        </div>
+
+        {
+          !isConfigured && (
+            <div
+              role="alert"
+              class="p-4 rounded-2xl bg-secondary-container/45 border border-outline-variant text-on-surface text-xs leading-relaxed"
+            >
+              <p class="font-semibold text-primary mb-1">Supabase Not Configured Yet</p>
+              <p class="text-on-surface-variant">
+                Set <code class="font-mono">PUBLIC_SUPABASE_URL</code> and{' '}
+                <code class="font-mono">PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> in your environment
+                and run <code class="font-mono">supabase/migrations/0001_initial_schema.sql</code>{' '}
+                before signing in.
+              </p>
+            </div>
+          )
+        }
+
+        <form id="admin-login-form" data-next={nextTarget} class="flex flex-col gap-4" novalidate>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-semibold text-on-surface">Email address</span>
+            <input
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="admin@university.edu"
+              class="px-4 py-3 rounded-xl bg-surface-container border border-outline-variant text-on-surface focus:border-primary focus:ring-2 focus:ring-secondary-container outline-none"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-semibold text-on-surface">Password</span>
+            <input
+              name="password"
+              type="password"
+              required
+              minlength="6"
+              autocomplete="current-password"
+              placeholder="Enter password"
+              class="px-4 py-3 rounded-xl bg-surface-container border border-outline-variant text-on-surface focus:border-primary focus:ring-2 focus:ring-secondary-container outline-none"
+            />
+          </label>
+
+          <p
+            id="login-error-msg"
+            role="alert"
+            class="hidden text-sm font-medium text-error bg-error-container/60 text-on-error-container px-4 py-2.5 rounded-xl"
+          >
+          </p>
+
+          <button
+            id="login-submit-btn"
+            type="submit"
+            disabled={!isConfigured}
+            class="mt-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-semibold text-sm hover:bg-primary-container hover:text-on-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+            <span id="login-submit-label">Sign In</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <script is:inline>
+      (function () {
+        const form = document.getElementById('admin-login-form');
+        const btn = document.getElementById('login-submit-btn');
+        const label = document.getElementById('login-submit-label');
+        const err = document.getElementById('login-error-msg');
+        if (!(form instanceof HTMLFormElement) || !(btn instanceof HTMLButtonElement)) return;
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const payload = {
+            email: String(fd.get('email') || '').trim(),
+            password: String(fd.get('password') || ''),
+          };
+
+          if (err) err.classList.add('hidden');
+          btn.disabled = true;
+          if (label) label.textContent = 'Signing in...';
+
+          try {
+            const res = await fetch('/api/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              if (err) {
+                err.textContent = data.error || 'Sign-in failed.';
+                err.classList.remove('hidden');
+              }
+              btn.disabled = false;
+              if (label) label.textContent = 'Sign In';
+            } else {
+              const next = form.getAttribute('data-next') || '/admin';
+              window.location.href =
+                next.startsWith('/') && !next.startsWith('//') ? next : '/admin';
+            }
+          } catch {
+            if (err) {
+              err.textContent = 'Network error. Please try again.';
+              err.classList.remove('hidden');
+            }
+            btn.disabled = false;
+            if (label) label.textContent = 'Sign In';
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

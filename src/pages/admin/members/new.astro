@@ -1,0 +1,17 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import MemberForm from '@/components/admin/MemberForm.astro';
+---
+
+<AdminLayout title="Add Member" active="members">
+  <div class="mb-6">
+    <a
+      href="/admin/members"
+      class="font-mono text-xs text-primary uppercase tracking-wider hover:underline"
+    >
+      &larr; Back to Members
+    </a>
+    <h1 class="font-headline text-3xl text-on-surface mt-2">Add Club Member</h1>
+  </div>
+  <MemberForm mode="create" />
+</AdminLayout>

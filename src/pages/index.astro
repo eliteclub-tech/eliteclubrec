@@ -1,0 +1,140 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import HeroDeck from '@/components/home/HeroDeck.astro';
+import GalleryMarquee from '@/components/home/GalleryMarquee.astro';
+import EventsDeck from '@/components/home/EventsDeck.astro';
+import TeamSection from '@/components/home/TeamSection.astro';
+import ContactForm from '@/components/common/ContactForm.astro';
+import { CLUB_META, PLACEHOLDER_GALLERY } from '@/lib/data/placeholders';
+import { getPublishedEvents, getPublishedMembers } from '@/lib/queries/content';
+import { getSiteUrl } from '@/lib/supabase/config';
+
+const [
+  { members, usingPlaceholders: membersFallback },
+  { events, usingPlaceholders: eventsFallback },
+] = await Promise.all([
+  getPublishedMembers(Astro.request, Astro.cookies),
+  getPublishedEvents(Astro.request, Astro.cookies),
+]);
+
+const usingPlaceholders = membersFallback || eventsFallback;
+const siteUrl = getSiteUrl(Astro.url.origin);
+
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: CLUB_META.fullName,
+  slogan: CLUB_META.tagline,
+  url: siteUrl,
+  logo: `${siteUrl}/logo/elite-logo.png`,
+};
+---
+
+<MainLayout
+  title="Elite Club — Where Leaders Are Made"
+  description="Official portfolio and event hub for Elite — a student-driven leadership, innovation, and community club."
+  jsonLd={organizationJsonLd}
+  showPlaceholderBanner={usingPlaceholders}
+>
+  <HeroDeck />
+
+  <!-- Mission, Vision, Areas of Interest -->
+  <section class="px-4 md:px-6 pb-12 lg:pb-16 reveal-on-scroll">
+    <div
+      class="max-w-7xl mx-auto rounded-3xl bg-surface-container p-6 md:p-10 border border-outline-variant shadow-sm"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article
+          class="p-6 rounded-2xl bg-surface-lowest border border-outline-variant flex flex-col gap-3 hover:-translate-y-1 transition-transform duration-300"
+        >
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">flag</span>
+            <h2 class="font-headline text-2xl text-on-surface">MISSION</h2>
+          </div>
+          <p class="text-sm leading-relaxed text-on-surface-variant">{CLUB_META.mission}</p>
+        </article>
+
+        <article
+          class="p-6 rounded-2xl bg-surface-lowest border border-outline-variant flex flex-col gap-3 hover:-translate-y-1 transition-transform duration-300"
+        >
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">visibility</span
+            >
+            <h2 class="font-headline text-2xl text-on-surface">VISION</h2>
+          </div>
+          <p class="text-sm leading-relaxed text-on-surface-variant">{CLUB_META.vision}</p>
+        </article>
+
+        <article
+          class="p-6 rounded-2xl bg-surface-lowest border border-outline-variant flex flex-col gap-3 hover:-translate-y-1 transition-transform duration-300"
+        >
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">hub</span>
+            <h2 class="font-headline text-2xl text-on-surface">AREAS OF INTEREST</h2>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            {
+              CLUB_META.areasOfInterest.map((area) => (
+                <span class="px-3.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-mono text-xs font-medium">
+                  {area}
+                </span>
+              ))
+            }
+          </div>
+        </article>
+      </div>
+
+      <div
+        class="mt-8 pt-6 border-t border-outline-variant flex flex-wrap items-center justify-between gap-4"
+      >
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="font-body text-sm font-semibold text-on-surface uppercase tracking-wider">
+            Quick Links
+          </span>
+          <a
+            href="/about"
+            class="text-sm font-semibold text-primary hover:underline underline-offset-4"
+          >
+            About Elite &rarr;
+          </a>
+          <a
+            href="/activities"
+            class="text-sm font-semibold text-primary hover:underline underline-offset-4"
+          >
+            Activities &amp; Achievements &rarr;
+          </a>
+        </div>
+        <p class="font-mono text-xs text-on-surface-variant">
+          {members.length} Member Portfolios &middot; {events.length} Published Events
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <GalleryMarquee items={PLACEHOLDER_GALLERY} />
+
+  <EventsDeck events={events} />
+
+  <TeamSection members={members} />
+
+  <!-- Contact Section -->
+  <section id="contact" class="px-4 md:px-6 py-12 lg:py-16 reveal-on-scroll">
+    <div
+      class="max-w-4xl mx-auto rounded-3xl bg-surface-container p-6 md:p-10 border border-outline-variant shadow-sm"
+    >
+      <div class="mb-8">
+        <h2
+          class="font-headline text-[32px] md:text-[44px] leading-tight tracking-[-0.015em] text-on-surface"
+        >
+          CONTACT US
+        </h2>
+        <p class="text-sm text-on-surface-variant mt-1">
+          Have a partnership idea, speaker nomination, or membership question? Reach out to the
+          Elite board.
+        </p>
+      </div>
+
+      <ContactForm idPrefix="home-contact" />
+    </div>
+  </section>
+</MainLayout>

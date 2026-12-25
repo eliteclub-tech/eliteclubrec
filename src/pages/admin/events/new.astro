@@ -1,0 +1,17 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import EventForm from '@/components/admin/EventForm.astro';
+---
+
+<AdminLayout title="Create Event" active="events">
+  <div class="mb-6">
+    <a
+      href="/admin/events"
+      class="font-mono text-xs text-primary uppercase tracking-wider hover:underline"
+    >
+      &larr; Back to Events
+    </a>
+    <h1 class="font-headline text-3xl text-on-surface mt-2">Create New Event</h1>
+  </div>
+  <EventForm mode="create" />
+</AdminLayout>

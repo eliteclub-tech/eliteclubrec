@@ -1,0 +1,328 @@
+---
+import type { EventItem } from '@/lib/types';
+import { toDateTimeLocalValue } from '@/lib/utils/security';
+
+export interface Props {
+  mode: 'create' | 'edit';
+  event?: EventItem;
+}
+
+const { mode, event } = Astro.props;
+const endpoint = mode === 'edit' && event ? `/api/admin/events/${event.id}` : '/api/admin/events';
+const method = mode === 'edit' ? 'PATCH' : 'POST';
+---
+
+<form
+  id="admin-event-form"
+  data-endpoint={endpoint}
+  data-method={method}
+  class="rounded-3xl bg-surface-container border border-outline-variant p-6 md:p-8 flex flex-col gap-6"
+>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Event Title *</span>
+      <input
+        id="event-title-input"
+        name="title"
+        type="text"
+        required
+        maxlength="160"
+        value={event?.title ?? ''}
+        placeholder="e.g. Leadership Summit 2027"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">URL Slug *</span>
+      <input
+        id="event-slug-input"
+        name="slug"
+        type="text"
+        required
+        maxlength="80"
+        value={event?.slug ?? ''}
+        placeholder="leadership-summit-2027"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface font-mono text-sm focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Start Date &amp; Time *</span>
+      <input
+        name="event_date"
+        type="datetime-local"
+        required
+        value={toDateTimeLocalValue(event?.event_date)}
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">End Date &amp; Time (Optional)</span>
+      <input
+        name="end_date"
+        type="datetime-local"
+        value={toDateTimeLocalValue(event?.end_date)}
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Venue / Location *</span>
+      <input
+        name="location"
+        type="text"
+        required
+        maxlength="200"
+        value={event?.location ?? ''}
+        placeholder="Main Auditorium"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Status *</span>
+      <select
+        name="status"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      >
+        <option value="draft" selected={!event || event.status === 'draft'}>Draft (Private)</option>
+        <option value="upcoming" selected={event?.status === 'upcoming'}
+          >Upcoming (Published)</option
+        >
+        <option value="ongoing" selected={event?.status === 'ongoing'}>Ongoing (Published)</option>
+        <option value="completed" selected={event?.status === 'completed'}
+          >Completed (Published)</option
+        >
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Registration URL (Optional)</span>
+      <input
+        name="registration_url"
+        type="url"
+        value={event?.registration_url ?? ''}
+        placeholder="https://..."
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Seats / Availability Label</span>
+      <input
+        name="seats_label"
+        type="text"
+        maxlength="80"
+        value={event?.seats_label ?? ''}
+        placeholder="e.g. Open to all students"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+  </div>
+
+  <label class="flex flex-col gap-1.5">
+    <span class="text-sm font-semibold text-on-surface">Short Summary</span>
+    <input
+      name="summary"
+      type="text"
+      maxlength="300"
+      value={event?.summary ?? ''}
+      placeholder="One-line highlight shown on cards and social previews"
+      class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+    />
+  </label>
+
+  <label class="flex flex-col gap-1.5">
+    <span class="text-sm font-semibold text-on-surface">Full Description *</span>
+    <textarea
+      name="description"
+      rows="6"
+      required
+      minlength="10"
+      maxlength="8000"
+      placeholder="Full event details, schedule, and who should attend..."
+      class="px-4 py-3 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none resize-y"
+      >{event?.description ?? ''}</textarea
+    >
+  </label>
+
+  <!-- Image Upload -->
+  <div class="p-5 rounded-2xl bg-surface-lowest border border-outline-variant flex flex-col gap-3">
+    <span class="text-sm font-semibold text-on-surface">Event Poster / Image</span>
+    <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+      <img
+        id="event-img-preview"
+        src={event?.image_url || '/images/event_brochure.webp'}
+        alt="Event image preview"
+        class="w-24 h-32 rounded-xl object-cover border border-outline-variant bg-surface-container shrink-0"
+      />
+      <div class="flex-1 flex flex-col gap-2 w-full">
+        <input
+          id="event-image-url"
+          name="image_url"
+          type="text"
+          value={event?.image_url ?? ''}
+          placeholder="/images/... or uploaded Supabase Storage URL"
+          class="w-full px-4 py-2 rounded-xl bg-surface-container border border-outline-variant text-sm text-on-surface focus:border-primary outline-none"
+        />
+        <label
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold w-fit cursor-pointer hover:bg-surface-variant"
+        >
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+          <span>Upload JPEG / PNG / WebP (max 5 MB)</span>
+          <input
+            id="event-file-upload"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="sr-only"
+          />
+        </label>
+        <p id="event-upload-status" class="text-xs text-on-surface-variant"></p>
+      </div>
+    </div>
+  </div>
+
+  <label class="inline-flex items-center gap-2.5 cursor-pointer w-fit">
+    <input
+      name="is_featured"
+      type="checkbox"
+      checked={event?.is_featured ?? false}
+      class="w-4 h-4 rounded accent-[#570095]"
+    />
+    <span class="text-sm font-medium text-on-surface">Feature this event in the homepage deck</span>
+  </label>
+
+  <div
+    class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-outline-variant"
+  >
+    <p id="event-form-status" role="status" aria-live="polite" class="text-sm font-medium"></p>
+    <div class="flex items-center gap-3">
+      <a
+        href="/admin/events"
+        class="px-5 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-semibold"
+      >
+        Cancel
+      </a>
+      <button
+        id="event-save-btn"
+        type="submit"
+        class="px-7 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container hover:text-on-primary transition-colors cursor-pointer disabled:opacity-60"
+      >
+        {mode === 'edit' ? 'Save Changes' : 'Create Event'}
+      </button>
+    </div>
+  </div>
+</form>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('admin-event-form');
+    if (!(form instanceof HTMLFormElement)) return;
+    const titleInput = document.getElementById('event-title-input');
+    const slugInput = document.getElementById('event-slug-input');
+    const fileInput = document.getElementById('event-file-upload');
+    const urlInput = document.getElementById('event-image-url');
+    const preview = document.getElementById('event-img-preview');
+    const uploadStatus = document.getElementById('event-upload-status');
+    const formStatus = document.getElementById('event-form-status');
+    const saveBtn = document.getElementById('event-save-btn');
+    const modeIsCreate = form.getAttribute('data-method') === 'POST';
+
+    if (
+      modeIsCreate &&
+      titleInput instanceof HTMLInputElement &&
+      slugInput instanceof HTMLInputElement
+    ) {
+      let slugTouched = false;
+      slugInput.addEventListener('input', () => {
+        slugTouched = slugInput.value.trim().length > 0;
+      });
+      titleInput.addEventListener('input', () => {
+        if (!slugTouched) {
+          slugInput.value = titleInput.value
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 80);
+        }
+      });
+    }
+
+    if (fileInput instanceof HTMLInputElement) {
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        if (uploadStatus) uploadStatus.textContent = 'Uploading image...';
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('folder', 'events');
+        try {
+          const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (uploadStatus) uploadStatus.textContent = data.error || 'Upload failed.';
+          } else {
+            if (urlInput instanceof HTMLInputElement) urlInput.value = data.url;
+            if (preview instanceof HTMLImageElement) preview.src = data.url;
+            if (uploadStatus) uploadStatus.textContent = 'Image uploaded successfully.';
+          }
+        } catch {
+          if (uploadStatus) uploadStatus.textContent = 'Network error while uploading.';
+        }
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!(saveBtn instanceof HTMLButtonElement)) return;
+      const fd = new FormData(form);
+      const payload = {
+        title: String(fd.get('title') || ''),
+        slug: String(fd.get('slug') || ''),
+        summary: String(fd.get('summary') || ''),
+        description: String(fd.get('description') || ''),
+        event_date: String(fd.get('event_date') || ''),
+        end_date: String(fd.get('end_date') || ''),
+        location: String(fd.get('location') || ''),
+        image_url: String(fd.get('image_url') || ''),
+        registration_url: String(fd.get('registration_url') || ''),
+        seats_label: String(fd.get('seats_label') || ''),
+        status: String(fd.get('status') || 'draft'),
+        is_featured: fd.get('is_featured') === 'on',
+      };
+
+      saveBtn.disabled = true;
+      if (formStatus) {
+        formStatus.className = 'text-sm font-medium text-on-surface-variant';
+        formStatus.textContent = 'Saving...';
+      }
+
+      try {
+        const res = await fetch(form.getAttribute('data-endpoint') || '/api/admin/events', {
+          method: form.getAttribute('data-method') || 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (formStatus) {
+            formStatus.className = 'text-sm font-medium text-error';
+            formStatus.textContent = data.error || 'Could not save event.';
+          }
+          saveBtn.disabled = false;
+        } else {
+          window.location.href = '/admin/events?saved=1';
+        }
+      } catch {
+        if (formStatus) {
+          formStatus.className = 'text-sm font-medium text-error';
+          formStatus.textContent = 'Network error. Please try again.';
+        }
+        saveBtn.disabled = false;
+      }
+    });
+  })();
+</script>

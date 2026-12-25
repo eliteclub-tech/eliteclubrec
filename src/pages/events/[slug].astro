@@ -1,0 +1,178 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import { getPublishedEventBySlug } from '@/lib/queries/content';
+import { getSiteUrl } from '@/lib/supabase/config';
+import { formatEventDate, safeUrl } from '@/lib/utils/security';
+
+const slug = (Astro.params.slug ?? '').trim();
+const { event, usingPlaceholders } = await getPublishedEventBySlug(
+  Astro.request,
+  Astro.cookies,
+  slug,
+);
+
+if (!event) {
+  Astro.response.status = 404;
+}
+
+const siteUrl = getSiteUrl(Astro.url.origin);
+const posterUrl = event
+  ? safeUrl(event.image_url, { allowRelative: true }) || '/images/event_brochure.webp'
+  : '/images/event_brochure.webp';
+const registrationUrl = event ? safeUrl(event.registration_url) : null;
+const descriptionParagraphs = event
+  ? event.description.split(/\n{2,}/).filter((p) => p.trim().length > 0)
+  : [];
+
+const eventJsonLd = event
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Event',
+      name: event.title,
+      description: event.summary || event.description,
+      startDate: event.event_date,
+      endDate: event.end_date ?? undefined,
+      eventStatus:
+        event.status === 'completed'
+          ? 'https://schema.org/EventScheduled'
+          : 'https://schema.org/EventScheduled',
+      location: {
+        '@type': 'Place',
+        name: event.location,
+      },
+      organizer: {
+        '@type': 'Organization',
+        name: 'Elite Club',
+        url: siteUrl,
+      },
+      image: posterUrl.startsWith('http') ? posterUrl : `${siteUrl}${posterUrl}`,
+      url: `${siteUrl}/events/${event.slug}`,
+    }
+  : undefined;
+---
+
+<MainLayout
+  title={event ? `${event.title} — Elite Club` : 'Event Not Found — Elite Club'}
+  description={event
+    ? event.summary || event.description.slice(0, 160)
+    : 'This event is unavailable or has not been published.'}
+  image={posterUrl}
+  type="article"
+  noindex={!event}
+  jsonLd={eventJsonLd}
+  showPlaceholderBanner={usingPlaceholders && Boolean(event)}
+>
+  {
+    !event ? (
+      <section class="max-w-xl mx-auto px-4 py-20 text-center flex flex-col items-center gap-5">
+        <span class="font-mono text-xs uppercase tracking-widest px-3.5 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+          404 &middot; Event Unavailable
+        </span>
+        <h1 class="font-headline text-4xl text-on-surface">Event Not Found</h1>
+        <p class="text-base text-on-surface-variant">
+          This event URL does not exist or the event is currently saved as a draft.
+        </p>
+        <a
+          href="/events"
+          class="px-6 py-3 rounded-full bg-primary text-on-primary font-semibold text-sm"
+        >
+          Browse Published Events
+        </a>
+      </section>
+    ) : (
+      <article class="px-4 md:px-6 pt-8 pb-16">
+        <div class="max-w-5xl mx-auto flex flex-col gap-8">
+          <a
+            href="/events"
+            class="font-mono text-xs text-primary uppercase tracking-widest hover:underline underline-offset-4 w-fit"
+          >
+            &larr; Back to All Events
+          </a>
+
+          <div class="relative pt-3 pb-4">
+            <div
+              class="hidden sm:block absolute inset-x-5 top-5 bottom-1 rounded-3xl bg-accent opacity-45 -rotate-1 pointer-events-none"
+              aria-hidden="true"
+            />
+            <div class="relative rounded-3xl bg-primary-container text-white p-6 md:p-10 shadow-xl grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              <div class="md:col-span-5 flex justify-center">
+                <div class="w-56 sm:w-64 aspect-[3/4] rounded-2xl overflow-hidden bg-surface-lowest border border-white/20 shadow-lg">
+                  <img
+                    src={posterUrl}
+                    alt={`${event.title} poster`}
+                    width="480"
+                    height="640"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+
+              <div class="md:col-span-7 flex flex-col gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="px-3.5 py-1 rounded-full bg-white text-[#570095] font-mono text-xs uppercase tracking-wider font-semibold">
+                    {event.status}
+                  </span>
+                  {event.seats_label && (
+                    <span class="font-mono text-xs text-[#f0dbff]">{event.seats_label}</span>
+                  )}
+                </div>
+
+                <h1 class="font-headline text-3xl sm:text-4xl text-white leading-tight text-balance">
+                  {event.title}
+                </h1>
+
+                <div class="flex flex-col gap-2 text-sm text-[#f0dbff]">
+                  <p class="inline-flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      calendar_today
+                    </span>
+                    <span>{formatEventDate(event.event_date, event.end_date)}</span>
+                  </p>
+                  <p class="inline-flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      location_on
+                    </span>
+                    <span>{event.location}</span>
+                  </p>
+                </div>
+
+                <div class="pt-3 flex flex-wrap items-center gap-3">
+                  {registrationUrl && event.status !== 'completed' ? (
+                    <a
+                      href={registrationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#570095] font-semibold text-sm hover:bg-[#f0dbff] transition-colors"
+                    >
+                      <span>Register Now</span>
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        arrow_outward
+                      </span>
+                    </a>
+                  ) : (
+                    <a
+                      href="/contact"
+                      class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#570095] font-semibold text-sm hover:bg-[#f0dbff] transition-colors"
+                    >
+                      <span>Inquire About Event</span>
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        mail
+                      </span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="rounded-3xl bg-surface-lowest border border-outline-variant p-6 md:p-10 flex flex-col gap-4">
+            <h2 class="font-headline text-2xl text-on-surface">Event Details</h2>
+            {descriptionParagraphs.map((para) => (
+              <p class="text-base text-on-surface-variant leading-relaxed">{para}</p>
+            ))}
+          </section>
+        </div>
+      </article>
+    )
+  }
+</MainLayout>

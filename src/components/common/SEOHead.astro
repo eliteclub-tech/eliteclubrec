@@ -1,0 +1,83 @@
+---
+import { getSiteUrl } from '@/lib/supabase/config';
+import { safeJsonLd } from '@/lib/utils/security';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  image?: string;
+  type?: 'website' | 'profile' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  image = '/logo/elite-logo.png',
+  type = 'website',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const siteOrigin = getSiteUrl(Astro.url.origin);
+const resolvedPath = canonicalPath ?? Astro.url.pathname;
+const canonicalUrl = new URL(resolvedPath, `${siteOrigin}/`).toString();
+const ogImageUrl = image.startsWith('http') ? image : new URL(image, `${siteOrigin}/`).toString();
+const fullTitle = title.includes('Elite') ? title : `${title} — Elite Club`;
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<link rel="icon" type="image/png" href="/logo/favicon.png" />
+<link rel="apple-touch-icon" href="/logo/apple-touch-icon.png" />
+
+<meta property="og:site_name" content="Elite Club" />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<meta name="theme-color" content="#570095" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#16121A" media="(prefers-color-scheme: dark)" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Bitter:wght@700&family=Poppins:wght@400;600&family=Spline+Sans+Mono:wght@500&display=swap"
+  rel="stylesheet"
+/>
+<link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block"
+  rel="stylesheet"
+/>
+
+<script is:inline>
+  (function () {
+    try {
+      const saved = localStorage.getItem('elite-theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+  })();
+</script>
+
+{jsonLd && <script type="application/ld+json" set:html={safeJsonLd(jsonLd)} />}

@@ -1,0 +1,93 @@
+---
+import '@/styles/global.css';
+import SEOHead from '@/components/common/SEOHead.astro';
+import Header from '@/components/common/Header.astro';
+import Footer from '@/components/common/Footer.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  image?: string;
+  type?: 'website' | 'profile' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  showPlaceholderBanner?: boolean;
+  hideDefaultHeader?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  image,
+  type,
+  noindex,
+  jsonLd,
+  showPlaceholderBanner = false,
+  hideDefaultHeader = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEOHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      image={image}
+      type={type}
+      noindex={noindex}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body class="min-h-screen flex flex-col bg-background text-on-background antialiased">
+    {!hideDefaultHeader && <Header />}
+
+    {
+      showPlaceholderBanner && (
+        <div class="px-4 md:px-6 pt-2">
+          <div
+            role="status"
+            class="max-w-7xl mx-auto px-4 py-2.5 rounded-xl bg-secondary-container/70 text-on-secondary-container border border-outline-variant text-xs font-mono flex flex-wrap items-center justify-between gap-2"
+          >
+            <span>
+              PREVIEW MODE: Displaying placeholder data because Supabase environment variables are
+              not configured yet.
+            </span>
+            <a href="/admin/login" class="underline font-semibold hover:opacity-80">
+              Admin setup
+            </a>
+          </div>
+        </div>
+      )
+    }
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script is:inline>
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const els = document.querySelectorAll('.reveal-on-scroll');
+        if (!('IntersectionObserver' in window) || !els.length) return;
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.05 },
+        );
+        els.forEach((el) => io.observe(el));
+      })();
+    </script>
+  </body>
+</html>

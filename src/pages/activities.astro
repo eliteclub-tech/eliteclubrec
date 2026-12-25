@@ -1,0 +1,144 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import { PLACEHOLDER_GALLERY } from '@/lib/data/placeholders';
+---
+
+<MainLayout
+  title="Activities & Achievements — Elite Club"
+  description="Explore Elite Club workshops, summits, gallery snapshots, and community activities."
+>
+  <section class="px-4 md:px-6 pt-12 pb-10">
+    <div class="max-w-7xl mx-auto">
+      <div
+        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container mb-5"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+        <span class="font-mono text-xs uppercase tracking-wider">Activities</span>
+      </div>
+      <h1
+        class="font-headline text-[36px] md:text-[52px] leading-tight text-on-surface text-balance"
+      >
+        Activities &amp; Achievements
+      </h1>
+      <p class="mt-3 text-base text-on-surface-variant max-w-prose">
+        Snapshots of club workshops, leadership roundtables, and collaborative builds. Replace
+        placeholder imagery and achievement notes with verified club records.
+      </p>
+    </div>
+  </section>
+
+  <section class="px-4 md:px-6 pb-12">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {
+        PLACEHOLDER_GALLERY.map((item) => (
+          <button
+            type="button"
+            data-act-zoom-src={item.src}
+            data-act-zoom-title={item.title}
+            data-act-zoom-alt={item.alt}
+            class="act-zoom-btn group text-left rounded-2xl overflow-hidden bg-surface-lowest border border-outline-variant shadow-sm hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+          >
+            <div class="aspect-[4/3] overflow-hidden bg-surface-container">
+              <img
+                src={item.src}
+                alt={item.alt}
+                width="640"
+                height="480"
+                loading="lazy"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
+            <div class="p-4">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-primary">
+                {item.category}
+              </span>
+              <h2 class="font-body text-base font-semibold text-on-surface mt-0.5">{item.title}</h2>
+            </div>
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="px-4 md:px-6 pb-16">
+    <div
+      class="max-w-7xl mx-auto rounded-3xl bg-surface-container border border-outline-variant p-8 md:p-10"
+    >
+      <h2 class="font-headline text-2xl md:text-3xl text-on-surface mb-6">FOCUS TRACKS</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {
+          [
+            {
+              title: 'Leadership & Communication Labs',
+              desc: 'Workshops on structured storytelling, public speaking, moderation, and team leadership.',
+            },
+            {
+              title: 'Design & Creative Sprints',
+              desc: 'Hands-on critiques, visual branding practice, and digital storytelling sessions.',
+            },
+            {
+              title: 'Technology & Applied Innovation',
+              desc: 'Collaborative prototyping, open-source sprints, and peer engineering mentorship.',
+            },
+            {
+              title: 'Community & Campus Outreach',
+              desc: 'Cross-club partnerships, speaker panels, and student-run summits.',
+            },
+          ].map((track) => (
+            <div class="p-6 rounded-2xl bg-surface-lowest border border-outline-variant">
+              <h3 class="font-headline text-xl text-on-surface mb-2">{track.title}</h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed">{track.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <dialog
+    id="activities-zoom-modal"
+    aria-labelledby="activities-zoom-title"
+    class="p-5 sm:p-6 rounded-3xl bg-surface-lowest border border-outline-variant shadow-xl max-w-3xl w-[calc(100%-2rem)] m-auto"
+  >
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <h3 id="activities-zoom-title" class="font-body text-lg font-semibold text-on-surface">
+        Activity Photo
+      </h3>
+      <button
+        type="button"
+        data-close-dialog="activities-zoom-modal"
+        aria-label="Close photo preview"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-high text-on-surface hover:bg-secondary-container cursor-pointer"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <img
+      id="activities-zoom-img"
+      src=""
+      alt=""
+      class="w-full max-h-[70vh] object-contain rounded-2xl bg-surface-container"
+    />
+  </dialog>
+
+  <script is:inline>
+    (function () {
+      const modal = document.getElementById('activities-zoom-modal');
+      const img = document.getElementById('activities-zoom-img');
+      const title = document.getElementById('activities-zoom-title');
+      if (!(modal instanceof HTMLDialogElement) || !(img instanceof HTMLImageElement) || !title)
+        return;
+      document.querySelectorAll('.act-zoom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          img.src = btn.getAttribute('data-act-zoom-src') || '';
+          img.alt = btn.getAttribute('data-act-zoom-alt') || '';
+          title.textContent = btn.getAttribute('data-act-zoom-title') || 'Activity Photo';
+          modal.showModal();
+        });
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.close();
+      });
+    })();
+  </script>
+</MainLayout>

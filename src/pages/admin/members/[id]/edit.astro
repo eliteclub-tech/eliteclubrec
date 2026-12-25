@@ -1,0 +1,35 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import MemberForm from '@/components/admin/MemberForm.astro';
+import { getAdminMemberById } from '@/lib/queries/content';
+
+const id = Astro.params.id ?? '';
+const member = await getAdminMemberById(Astro.request, Astro.cookies, id);
+if (!member) {
+  Astro.response.status = 404;
+}
+---
+
+<AdminLayout title={member ? `Edit ${member.name}` : 'Member Not Found'} active="members">
+  <div class="mb-6">
+    <a
+      href="/admin/members"
+      class="font-mono text-xs text-primary uppercase tracking-wider hover:underline"
+    >
+      &larr; Back to Members
+    </a>
+    <h1 class="font-headline text-3xl text-on-surface mt-2">
+      {member ? 'Edit Member Profile' : 'Member Not Found'}
+    </h1>
+  </div>
+
+  {
+    member ? (
+      <MemberForm mode="edit" member={member} />
+    ) : (
+      <div class="p-8 rounded-3xl bg-surface-container border border-outline-variant text-sm text-on-surface-variant">
+        The requested member profile does not exist.
+      </div>
+    )
+  }
+</AdminLayout>

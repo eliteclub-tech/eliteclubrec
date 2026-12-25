@@ -1,0 +1,59 @@
+---
+export interface Props {
+  id?: string;
+}
+const { id = 'theme-toggle-btn' } = Astro.props;
+---
+
+<button
+  id={id}
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label="Toggle dark mode"
+  data-theme-toggle
+  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-high text-on-surface border border-outline-variant hover:bg-secondary-container hover:text-on-secondary-container transition-colors duration-150 shrink-0 cursor-pointer"
+>
+  <span
+    data-theme-icon
+    class="material-symbols-outlined text-[18px] leading-none"
+    aria-hidden="true">dark_mode</span
+  >
+  <span data-theme-label class="hidden sm:inline font-body text-xs font-semibold tracking-wide">
+    Dark
+  </span>
+</button>
+
+<script is:inline>
+  (function () {
+    function syncThemeButtons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+        const icon = btn.querySelector('[data-theme-icon]');
+        const label = btn.querySelector('[data-theme-label]');
+        if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        if (label) label.textContent = isDark ? 'Light' : 'Dark';
+      });
+    }
+
+    if (!window.__eliteThemeBound) {
+      window.__eliteThemeBound = true;
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const btn = target.closest('[data-theme-toggle]');
+        if (!btn) return;
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('elite-theme', isDark ? 'dark' : 'light');
+        } catch {
+          // Ignore storage failures
+        }
+        syncThemeButtons();
+      });
+    }
+
+    syncThemeButtons();
+  })();
+</script>

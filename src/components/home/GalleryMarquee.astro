@@ -1,0 +1,128 @@
+---
+import type { GalleryItem } from '@/lib/data/placeholders';
+
+export interface Props {
+  items: GalleryItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<section id="gallery" class="py-12 lg:py-16 overflow-hidden reveal-on-scroll">
+  <div
+    class="max-w-7xl mx-auto px-4 md:px-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+  >
+    <div>
+      <h2
+        class="font-headline text-[32px] md:text-[44px] leading-tight tracking-[-0.015em] text-on-surface"
+      >
+        GALLERY
+      </h2>
+      <p class="text-sm text-on-surface-variant mt-1">
+        Hover to pause &middot; Click any photo to zoom in.
+      </p>
+    </div>
+    <span
+      class="font-mono text-xs text-on-secondary-container bg-secondary-container px-4 py-1.5 rounded-full self-start sm:self-auto"
+    >
+      Activities Archive
+    </span>
+  </div>
+
+  <div class="marquee-container overflow-hidden py-2">
+    <div class="marquee-track-left gap-4 px-2">
+      {
+        items.map((item) => (
+          <button
+            type="button"
+            data-zoom-src={item.src}
+            data-zoom-title={item.title}
+            data-zoom-alt={item.alt}
+            class="gallery-zoom-btn group relative w-64 sm:w-80 h-48 sm:h-56 rounded-2xl overflow-hidden border border-outline-variant shadow-sm shrink-0 cursor-pointer bg-surface-container"
+          >
+            <img
+              src={item.src}
+              alt={item.alt}
+              width="640"
+              height="448"
+              loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <span class="sr-only">Zoom {item.title}</span>
+          </button>
+        ))
+      }
+      {
+        items.map((item) => (
+          <button
+            type="button"
+            data-zoom-src={item.src}
+            data-zoom-title={item.title}
+            data-zoom-alt={item.alt}
+            aria-hidden="true"
+            tabindex="-1"
+            class="gallery-zoom-btn group relative w-64 sm:w-80 h-48 sm:h-56 rounded-2xl overflow-hidden border border-outline-variant shadow-sm shrink-0 cursor-pointer bg-surface-container"
+          >
+            <img
+              src={item.src}
+              alt=""
+              width="640"
+              height="448"
+              loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<dialog
+  id="gallery-zoom-modal"
+  aria-labelledby="gallery-zoom-title"
+  class="p-5 sm:p-6 rounded-3xl bg-surface-lowest border border-outline-variant shadow-xl max-w-3xl w-[calc(100%-2rem)] m-auto"
+>
+  <div class="flex items-center justify-between gap-4 mb-4">
+    <h3 id="gallery-zoom-title" class="font-body text-lg font-semibold text-on-surface">
+      Gallery Photo
+    </h3>
+    <button
+      type="button"
+      data-close-dialog="gallery-zoom-modal"
+      aria-label="Close photo preview"
+      class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-high text-on-surface hover:bg-secondary-container cursor-pointer"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+  <div
+    class="rounded-2xl overflow-hidden bg-surface-container max-h-[72vh] flex items-center justify-center"
+  >
+    <img id="gallery-zoom-img" src="" alt="" class="w-full max-h-[70vh] object-contain" />
+  </div>
+</dialog>
+
+<script is:inline>
+  (function () {
+    const modal = document.getElementById('gallery-zoom-modal');
+    const img = document.getElementById('gallery-zoom-img');
+    const title = document.getElementById('gallery-zoom-title');
+    if (!(modal instanceof HTMLDialogElement) || !(img instanceof HTMLImageElement) || !title) {
+      return;
+    }
+
+    document.querySelectorAll('.gallery-zoom-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        img.src = btn.getAttribute('data-zoom-src') || '';
+        img.alt = btn.getAttribute('data-zoom-alt') || btn.getAttribute('data-zoom-title') || '';
+        title.textContent = btn.getAttribute('data-zoom-title') || 'Gallery Photo';
+        modal.showModal();
+      });
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+  })();
+</script>

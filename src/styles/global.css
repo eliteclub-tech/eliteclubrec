@@ -1,0 +1,524 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   ELITE DESIGN SYSTEM — Tokens extracted from Stitch "Elite Design"
+   Fonts: Bitter (display/headings), Poppins (body/UI), Spline Sans Mono (meta)
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+  --accent: #a772e0;
+  --brand-violet: #7125b4;
+  --logo-magenta: #6e0174;
+
+  --primary: #570095;
+  --on-primary: #ffffff;
+  --primary-container: #7125b4;
+  --on-primary-container: #f0dbff;
+  --secondary: #6f518c;
+  --on-secondary: #ffffff;
+  --secondary-container: #dfbbfe;
+  --on-secondary-container: #4a2d66;
+  --tertiary: #553200;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #754600;
+  --on-tertiary-container: #f9b76b;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+  --success: #1b6b3a;
+  --success-container: #d8f5e2;
+  --on-success-container: #0c3d1f;
+
+  --background: #fff7fe;
+  --on-background: #1f1a22;
+  --surface: #fff7fe;
+  --surface-dim: #e1d7e3;
+  --surface-bright: #fff7fe;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #fbf0fd;
+  --surface-container: #f5ebf7;
+  --surface-container-high: #efe5f1;
+  --surface-container-highest: #e9dfeb;
+  --surface-variant: #ebdef1;
+  --on-surface: #1f1a22;
+  --on-surface-variant: #4c4453;
+  --outline: #7e7384;
+  --outline-variant: #cfc2d5;
+  --inverse-surface: #342e37;
+  --inverse-on-surface: #f8edfa;
+  --inverse-primary: #ddb7ff;
+  --backdrop: rgba(31, 26, 34, 0.62);
+}
+
+.dark {
+  color-scheme: dark;
+  --primary: #ddb7ff;
+  --on-primary: #490080;
+  --primary-container: #7125b4;
+  --on-primary-container: #f0dbff;
+  --secondary: #dcb9fb;
+  --on-secondary: #3f235a;
+  --secondary-container: #593c75;
+  --on-secondary-container: #edd9ff;
+  --tertiary: #fcb96e;
+  --on-tertiary: #482900;
+  --tertiary-container: #754600;
+  --on-tertiary-container: #f9b76b;
+  --error: #ffb4ab;
+  --on-error: #690005;
+  --error-container: #93000a;
+  --on-error-container: #ffdad6;
+  --success: #8ee0a9;
+  --success-container: #144d2a;
+  --on-success-container: #c5f7d6;
+
+  --background: #16121a;
+  --on-background: #e9dfeb;
+  --surface: #16121a;
+  --surface-dim: #16121a;
+  --surface-bright: #3d3740;
+  --surface-container-lowest: #110c14;
+  --surface-container-low: #1f1a22;
+  --surface-container: #231e26;
+  --surface-container-high: #2d2831;
+  --surface-container-highest: #38333c;
+  --surface-variant: #4c4453;
+  --on-surface: #e9dfeb;
+  --on-surface-variant: #cfc2d5;
+  --outline: #988d9e;
+  --outline-variant: #4c4453;
+  --inverse-surface: #e9dfeb;
+  --inverse-on-surface: #342e37;
+  --inverse-primary: #8037c3;
+  --backdrop: rgba(9, 6, 12, 0.78);
+}
+
+@theme inline {
+  --color-accent: var(--accent);
+  --color-brand-violet: var(--brand-violet);
+  --color-logo-magenta: var(--logo-magenta);
+
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-success: var(--success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+
+  --color-background: var(--background);
+  --color-on-background: var(--on-background);
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-lowest: var(--surface-container-lowest);
+  --color-surface-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-high: var(--surface-container-high);
+  --color-surface-highest: var(--surface-container-highest);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+
+  --font-display: 'Bitter', Georgia, serif;
+  --font-headline: 'Bitter', Georgia, serif;
+  --font-title: 'Poppins', system-ui, sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
+  --font-label: 'Poppins', system-ui, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+
+  --ease-state: cubic-bezier(0.2, 0, 0, 1);
+  --ease-hover: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--on-background);
+  font-family: var(--font-body);
+  overflow-x: clip;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0, 0, 1),
+    color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+::selection {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+/* Focus indicators — WCAG 2.2 AA */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Scroll reveal — visible by default so content is never stranded invisible */
+.reveal-on-scroll {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-on-scroll.is-visible {
+  animation: section-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes section-rise {
+  from {
+    opacity: 0.72;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hero ambient glow */
+@keyframes hero-glow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(-18px, 14px, 0) scale(1.08);
+    opacity: 0.92;
+  }
+}
+.hero-ambient-glow {
+  background: radial-gradient(
+    circle at 72% 42%,
+    rgba(113, 37, 180, 0.16) 0%,
+    rgba(223, 187, 254, 0.16) 36%,
+    transparent 70%
+  );
+  animation: hero-glow-drift 14s ease-in-out infinite;
+}
+.dark .hero-ambient-glow {
+  background: radial-gradient(
+    circle at 72% 42%,
+    rgba(221, 183, 255, 0.18) 0%,
+    rgba(113, 37, 180, 0.24) 38%,
+    transparent 72%
+  );
+}
+
+/* Hero fanned stacked card deck */
+.hero-deck-card {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease,
+    box-shadow 350ms ease;
+}
+.deck-pos-front {
+  z-index: 30;
+  transform: translate(0, 0) rotate(0deg) scale(1);
+  opacity: 1;
+}
+.deck-pos-back1 {
+  z-index: 20;
+  transform: translate(14px, 6px) rotate(3.5deg) scale(0.97);
+  opacity: 0.94;
+}
+.deck-pos-back2 {
+  z-index: 10;
+  transform: translate(-18px, -8px) rotate(-6deg) scale(0.94);
+  opacity: 0.88;
+}
+.hero-deck:hover .deck-pos-back2,
+.hero-deck:focus-visible .deck-pos-back2 {
+  transform: translate(-30px, -12px) rotate(-11deg) scale(0.94);
+}
+.hero-deck:hover .deck-pos-back1,
+.hero-deck:focus-visible .deck-pos-back1 {
+  transform: translate(22px, -14px) rotate(5.5deg) scale(0.97);
+}
+.hero-deck:hover .deck-pos-front,
+.hero-deck:focus-visible .deck-pos-front {
+  transform: translate(6px, 8px) rotate(2deg) scale(1.01);
+}
+
+/* Smooth continuous marquees */
+@keyframes marquee-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+.marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 32s linear infinite;
+}
+.marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 36s linear infinite;
+}
+.marquee-container:hover .marquee-track-left,
+.marquee-container:hover .marquee-track-right,
+.marquee-container:focus-within .marquee-track-left,
+.marquee-container:focus-within .marquee-track-right {
+  animation-play-state: paused;
+}
+
+/* Executive & Team horizontal hover expand */
+.exec-expand-card {
+  transition:
+    flex-grow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease;
+}
+.team-expand-card {
+  width: 13.5rem;
+  transition:
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease,
+    border-color 200ms ease;
+}
+.team-expand-card:hover,
+.team-expand-card:focus-within {
+  width: 25rem;
+}
+.team-expand-brief {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease 60ms;
+}
+.team-expand-card:hover .team-expand-brief,
+.team-expand-card:focus-within .team-expand-brief {
+  width: 11.5rem;
+  opacity: 1;
+}
+
+/* 3D Depth Stage for Member Portfolio */
+.depth-stage {
+  perspective: 1200px;
+}
+.depth-card-wrap {
+  transform-style: preserve-3d;
+}
+.depth-name-back {
+  transform: translateZ(-80px) scale(1.05);
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms ease;
+}
+.vertical-text-left {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.vertical-text-right {
+  writing-mode: vertical-rl;
+}
+.depth-aura-mid {
+  transform: translateZ(-40px);
+}
+.depth-photo-front {
+  transform: translateZ(34px);
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+.depth-badge-float {
+  transform: translateZ(56px);
+}
+.depth-stage:hover .depth-name-back {
+  transform: translateZ(-105px) scale(1.08);
+}
+.depth-stage:hover .depth-photo-front {
+  transform: translateZ(48px) scale(1.03);
+}
+
+@keyframes cine-aura-in {
+  from {
+    opacity: 0;
+    transform: translateZ(-40px) scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: translateZ(-40px) scale(1);
+  }
+}
+@keyframes cine-name-in {
+  from {
+    opacity: 0;
+    transform: translateZ(-120px) scale(1.14);
+  }
+  to {
+    opacity: 1;
+    transform: translateZ(-80px) scale(1.05);
+  }
+}
+@keyframes cine-portrait-in {
+  from {
+    opacity: 0;
+    transform: translateZ(12px) translateY(24px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateZ(34px) translateY(0) scale(1);
+  }
+}
+@keyframes cine-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.cine-aura-enter {
+  animation: cine-aura-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.cine-name-enter {
+  animation: cine-name-in 800ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+.cine-portrait-enter {
+  animation: cine-portrait-in 800ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+.cine-intro-enter {
+  animation: cine-rise-in 600ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+}
+.cine-actions-enter {
+  animation: cine-rise-in 600ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
+/* Native dialog entrance */
+dialog {
+  color: var(--on-surface);
+}
+dialog::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(4px);
+}
+dialog[open] {
+  animation: modal-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Ambient shadow helper */
+.shadow-ambient {
+  box-shadow: 0 12px 32px -12px rgba(87, 0, 149, 0.14);
+}
+.dark .shadow-ambient {
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track-left,
+  .marquee-track-right,
+  .hero-ambient-glow,
+  .cine-aura-enter,
+  .cine-name-enter,
+  .cine-portrait-enter,
+  .cine-intro-enter,
+  .cine-actions-enter,
+  dialog[open] {
+    animation: none !important;
+  }
+  .reveal-on-scroll,
+  .reveal-on-scroll.is-visible,
+  .hero-deck-card,
+  .exec-expand-card,
+  .team-expand-card,
+  .team-expand-brief,
+  .depth-name-back,
+  .depth-photo-front {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

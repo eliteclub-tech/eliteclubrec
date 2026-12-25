@@ -1,0 +1,664 @@
+---
+import '@/styles/global.css';
+import SEOHead from '@/components/common/SEOHead.astro';
+import BrandLogo from '@/components/common/BrandLogo.astro';
+import ThemeToggle from '@/components/common/ThemeToggle.astro';
+import { getPublishedMemberBySlug, getPublishedMembers } from '@/lib/queries/content';
+import { getSiteUrl } from '@/lib/supabase/config';
+import { TEAM_GROUP_LABELS } from '@/lib/types';
+import { safeUrl, splitDisplayName } from '@/lib/utils/security';
+
+const slug = (Astro.params.slug ?? '').trim();
+const [{ member, usingPlaceholders }, { members: allMembers }] = await Promise.all([
+  getPublishedMemberBySlug(Astro.request, Astro.cookies, slug),
+  getPublishedMembers(Astro.request, Astro.cookies),
+]);
+
+if (!member) {
+  Astro.response.status = 404;
+}
+
+const siteUrl = getSiteUrl(Astro.url.origin);
+const memberIndex = member
+  ? Math.max(1, allMembers.findIndex((m) => m.slug === member.slug) + 1)
+  : 0;
+const indexLabel = String(memberIndex).padStart(2, '0');
+const totalLabel = String(Math.max(allMembers.length, 1)).padStart(2, '0');
+const otherMembers = member ? allMembers.filter((m) => m.slug !== member.slug).slice(0, 4) : [];
+
+const nameParts = member
+  ? splitDisplayName(member.name.split('—')[0].trim())
+  : { first: '', rest: '' };
+const displayImage = member
+  ? safeUrl(member.cutout_image_url || member.image_url, { allowRelative: true }) ||
+    '/images/avatar_exec_1.webp'
+  : '/images/avatar_exec_1.webp';
+const isCutout = Boolean(member?.cutout_image_url);
+
+const linkedinUrl = safeUrl(member?.social_links.linkedin);
+const githubUrl = safeUrl(member?.social_links.github);
+const instagramUrl = safeUrl(member?.social_links.instagram);
+const websiteUrl = safeUrl(member?.social_links.website);
+const emailHref = member?.social_links.email
+  ? safeUrl(`mailto:${member.social_links.email}`, { allowMailto: true })
+  : null;
+
+const bioParagraphs = member?.biography
+  ? member.biography.split(/\n{2,}/).filter((p) => p.trim().length > 0)
+  : [];
+
+const stats =
+  member && member.stats.length > 0
+    ? member.stats
+    : member
+      ? [
+          { value: indexLabel, label: 'Member Index' },
+          { value: member.tenure.slice(0, 4), label: 'Tenure Cohort' },
+          { value: String(member.skills.length).padStart(2, '0'), label: 'Listed Skills' },
+          { value: member.academic_year || '—', label: 'Academic Year' },
+        ]
+      : [];
+
+const personJsonLd = member
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: member.name,
+      jobTitle: member.role,
+      affiliation: {
+        '@type': 'Organization',
+        name: 'Elite Club',
+      },
+      url: `${siteUrl}/members/${member.slug}`,
+      image: displayImage.startsWith('http') ? displayImage : `${siteUrl}${displayImage}`,
+      sameAs: [linkedinUrl, githubUrl, instagramUrl, websiteUrl].filter(Boolean),
+    }
+  : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEOHead
+      title={member ? `${member.name} — Elite Club` : 'Member Not Found — Elite Club'}
+      description={member
+        ? member.short_intro || `${member.name} — ${member.role} at Elite Club.`
+        : 'This member profile is unavailable or unpublished.'}
+      image={displayImage}
+      type="profile"
+      noindex={!member}
+      jsonLd={personJsonLd}
+    />
+  </head>
+  <body
+    class="min-h-screen flex flex-col bg-surface-lowest dark:bg-background text-on-background antialiased"
+  >
+    <a href="#member-main" class="skip-link">Skip to content</a>
+
+    <!-- Editorial Top Rule & Sticky Header (matching Stitch Member Portfolio) -->
+    <header
+      class="sticky top-0 z-40 bg-surface-lowest/95 dark:bg-background/95 backdrop-blur-md border-t-2 border-t-primary border-b border-b-outline-variant"
+    >
+      <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+        <a href="/" class="inline-flex items-center gap-3">
+          <BrandLogo size="sm" />
+          <span class="w-1 h-5 bg-primary rounded-sm hidden sm:inline-block" aria-hidden="true"
+          ></span>
+          <span
+            class="font-mono text-[11px] uppercase tracking-widest text-on-surface-variant hidden md:inline"
+          >
+            Where Leaders Are Made
+          </span>
+        </a>
+
+        <div class="flex items-center gap-4">
+          {
+            member && (
+              <nav
+                aria-label="Member portfolio sections"
+                class="hidden lg:flex items-center gap-3 font-body text-xs font-semibold uppercase tracking-wider text-on-surface-variant"
+              >
+                <a href="#impact" class="hover:text-primary transition-colors">
+                  01 Impact
+                </a>
+                <span aria-hidden="true">/</span>
+                <a href="#person" class="hover:text-primary transition-colors">
+                  02 Person
+                </a>
+                <span aria-hidden="true">/</span>
+                <a href="#arsenal" class="hover:text-primary transition-colors">
+                  03 Arsenal
+                </a>
+                <span aria-hidden="true">/</span>
+                <a href="/members" class="hover:text-primary transition-colors">
+                  All Members
+                </a>
+              </nav>
+            )
+          }
+
+          <div class="flex items-center gap-2">
+            {
+              member && (
+                <span class="font-mono text-xs text-primary hidden sm:inline">
+                  {indexLabel} &mdash; {totalLabel}
+                </span>
+              )
+            }
+            <ThemeToggle id="portfolio-theme-toggle" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {
+      usingPlaceholders && member && (
+        <div class="px-4 md:px-6 pt-3">
+          <p class="max-w-7xl mx-auto px-4 py-2 rounded-lg bg-secondary-container/70 text-on-secondary-container border border-outline-variant text-xs font-mono">
+            PREVIEW MODE: Placeholder member profile. Edit via Admin Dashboard once Supabase is
+            connected.
+          </p>
+        </div>
+      )
+    }
+
+    <main
+      id="member-main"
+      class="flex-1 max-w-7xl w-full mx-auto px-4 md:px-6 py-10 md:py-12 flex flex-col gap-14"
+    >
+      {
+        !member ? (
+          <section class="max-w-xl mx-auto py-20 text-center flex flex-col items-center gap-5">
+            <span class="font-mono text-xs uppercase tracking-widest px-3.5 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+              404 &middot; Profile Unavailable
+            </span>
+            <h1 class="font-headline text-4xl text-on-surface">Member Profile Not Found</h1>
+            <p class="text-base text-on-surface-variant">
+              This member URL may not exist yet or the profile is currently unpublished.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a
+                href="/members"
+                class="px-6 py-3 rounded-full bg-primary text-on-primary font-semibold text-sm"
+              >
+                Browse Members
+              </a>
+              <a
+                href="/"
+                class="px-6 py-3 rounded-full bg-secondary-container text-on-secondary-container font-semibold text-sm"
+              >
+                Go Home
+              </a>
+            </div>
+          </section>
+        ) : (
+          <>
+            {/* HERO THEATRE (Asymmetrical Split + 3D Depth Stage) */}
+            <section class="flex flex-col gap-10">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-6 flex flex-col items-start gap-4">
+                  <div class="cine-intro-enter flex flex-col gap-1">
+                    <a
+                      href="/members"
+                      class="font-mono text-xs text-primary uppercase tracking-widest hover:underline underline-offset-4"
+                    >
+                      &larr; Members / {TEAM_GROUP_LABELS[member.team_group]} / {member.tenure}
+                    </a>
+                    <span class="font-body text-xs text-on-surface-variant uppercase tracking-widest">
+                      The People Behind The Presence
+                    </span>
+                  </div>
+
+                  <div class="cine-intro-enter flex flex-col items-start gap-3 pt-1">
+                    <h1 class="font-headline uppercase tracking-tight leading-[0.95] text-on-surface">
+                      <span class="block text-[46px] sm:text-[64px] lg:text-[74px] text-secondary">
+                        {nameParts.first}
+                      </span>
+                      {nameParts.rest && (
+                        <span class="block text-[50px] sm:text-[72px] lg:text-[84px] text-on-surface">
+                          {nameParts.rest}
+                        </span>
+                      )}
+                    </h1>
+                    <div class="w-32 h-1.5 bg-primary rounded-full" aria-hidden="true" />
+                  </div>
+
+                  {member.tagline && (
+                    <p class="cine-intro-enter font-headline text-xl text-on-surface max-w-lg text-pretty">
+                      {member.tagline}
+                    </p>
+                  )}
+
+                  {member.short_intro && (
+                    <p class="cine-intro-enter text-sm sm:text-base text-on-surface-variant max-w-md leading-relaxed">
+                      {member.short_intro}
+                    </p>
+                  )}
+
+                  <div class="cine-actions-enter flex flex-wrap items-center gap-2 text-xs font-mono text-on-surface-variant">
+                    {member.department && (
+                      <span class="px-3 py-1 rounded-sm bg-surface-container border border-outline-variant">
+                        {member.department}
+                      </span>
+                    )}
+                    {member.academic_year && (
+                      <span class="px-3 py-1 rounded-sm bg-surface-container border border-outline-variant">
+                        {member.academic_year}
+                      </span>
+                    )}
+                  </div>
+
+                  <div class="cine-actions-enter flex flex-wrap items-center gap-3 pt-2">
+                    <a
+                      href="#impact"
+                      class="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-primary text-on-primary font-semibold text-sm uppercase tracking-wider hover:bg-primary-container hover:text-on-primary transition-colors"
+                    >
+                      <span>Explore Profile</span>
+                      <span aria-hidden="true">&#8599;</span>
+                    </a>
+
+                    <button
+                      id="copy-profile-url-btn"
+                      type="button"
+                      class="inline-flex items-center gap-1.5 px-4 py-3 rounded-md border border-outline-variant bg-surface-low text-on-surface hover:border-primary hover:text-primary text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors"
+                    >
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                        link
+                      </span>
+                      <span id="copy-profile-url-label">Copy Link</span>
+                    </button>
+
+                    {(linkedinUrl || githubUrl || instagramUrl || websiteUrl || emailHref) && (
+                      <div class="flex items-center gap-1.5" aria-label="Member social links">
+                        {linkedinUrl && (
+                          <a
+                            href={linkedinUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="LinkedIn"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline-variant bg-surface-low text-on-surface hover:border-primary hover:text-primary transition-colors"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                            </svg>
+                          </a>
+                        )}
+                        {githubUrl && (
+                          <a
+                            href={githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="GitHub"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline-variant bg-surface-low text-on-surface hover:border-primary hover:text-primary transition-colors"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" />
+                            </svg>
+                          </a>
+                        )}
+                        {instagramUrl && (
+                          <a
+                            href={instagramUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Instagram"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline-variant bg-surface-low text-on-surface hover:border-primary hover:text-primary transition-colors"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
+                            </svg>
+                          </a>
+                        )}
+                        {websiteUrl && (
+                          <a
+                            href={websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Personal Website"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline-variant bg-surface-low text-on-surface hover:border-primary hover:text-primary transition-colors"
+                          >
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                              language
+                            </span>
+                          </a>
+                        )}
+                        {emailHref && (
+                          <a
+                            href={emailHref}
+                            aria-label="Email"
+                            class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline-variant bg-surface-low text-on-surface hover:border-primary hover:text-primary transition-colors"
+                          >
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+                              mail
+                            </span>
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right Column: Framed 3D Depth Portrait Stage */}
+                <div class="lg:col-span-6 flex justify-center lg:justify-end">
+                  <div class="depth-stage relative w-full max-w-[500px] bg-surface-container border border-outline-variant rounded-sm overflow-hidden">
+                    <div
+                      class="absolute top-0 left-0 right-4 h-1.5 bg-primary z-30"
+                      aria-hidden="true"
+                    />
+                    <div
+                      class="absolute top-0 right-0 bottom-0 w-4 bg-primary z-30"
+                      aria-hidden="true"
+                    />
+
+                    <div class="depth-card-wrap relative min-h-[460px] sm:min-h-[540px] flex flex-col justify-between p-6 pr-8">
+                      <div class="relative z-20 flex items-center justify-between">
+                        <span class="font-mono text-xs text-primary uppercase tracking-widest">
+                          ELITE MEMBER / {String(memberIndex).padStart(3, '0')}
+                        </span>
+                      </div>
+
+                      <div
+                        aria-hidden="true"
+                        class="depth-name-back cine-name-enter absolute inset-0 flex items-stretch justify-between select-none pointer-events-none px-2 py-12"
+                      >
+                        <div class="flex items-center justify-start">
+                          <span class="vertical-text-left font-headline uppercase leading-none tracking-widest text-primary/45 text-[26px] sm:text-[34px]">
+                            {member.role}
+                          </span>
+                        </div>
+                        <div class="flex items-center justify-end pr-3">
+                          <span class="vertical-text-right font-headline uppercase leading-none tracking-wider text-primary/45 text-[28px] sm:text-[38px]">
+                            {member.name.split('—')[0].trim()}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div
+                        aria-hidden="true"
+                        class="depth-aura-mid cine-aura-enter absolute inset-0 flex items-center justify-center pointer-events-none"
+                      >
+                        <div class="w-[340px] h-[340px] rounded-full border border-dashed border-primary/35 flex items-center justify-center">
+                          <div class="w-[270px] h-[270px] rounded-full bg-secondary-container/45" />
+                        </div>
+                      </div>
+
+                      <div class="depth-photo-front cine-portrait-enter relative z-10 flex-1 flex items-end justify-center pt-4 pb-2">
+                        <img
+                          src={displayImage}
+                          alt={member.name}
+                          width="420"
+                          height="460"
+                          class:list={[
+                            isCutout
+                              ? 'w-[320px] sm:w-[380px] h-[360px] sm:h-[420px] object-contain object-bottom drop-shadow-2xl'
+                              : 'w-[280px] sm:w-[320px] aspect-square rounded-2xl object-cover shadow-xl border border-outline-variant mb-4',
+                          ]}
+                        />
+                      </div>
+
+                      <div class="depth-badge-float relative z-20 flex items-end justify-between gap-4 border-t border-outline-variant/60 bg-surface-container/95 -mx-6 -mb-6 px-6 py-4 pr-8">
+                        <div class="flex flex-col min-w-0">
+                          <span class="font-body text-[11px] text-primary uppercase tracking-widest">
+                            The
+                          </span>
+                          <span class="font-headline text-xl sm:text-2xl text-on-surface uppercase tracking-tight truncate">
+                            {member.role}
+                          </span>
+                          <span class="font-mono text-xs text-on-surface-variant mt-0.5">
+                            Tenure {member.tenure}
+                          </span>
+                        </div>
+                        <span class="font-headline text-4xl sm:text-5xl text-on-surface leading-none shrink-0">
+                          {indexLabel}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-6 border-t border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="font-headline text-lg text-on-surface uppercase tracking-wide">
+                  Built By Character.
+                </span>
+                <span class="font-mono text-xs text-on-surface-variant uppercase tracking-widest">
+                  A Profile, Not A Position.
+                </span>
+              </div>
+            </section>
+
+            {/* 01 / THE IMPACT */}
+            <section id="impact" class="flex flex-col gap-6">
+              <div>
+                <span class="font-mono text-xs text-primary uppercase tracking-widest">
+                  01 / The Impact
+                </span>
+                <h2 class="font-headline text-3xl text-on-surface uppercase tracking-tight mt-1">
+                  A Little About The Legacy
+                </h2>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {stats.map((stat, i) => (
+                  <div class="p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col gap-1">
+                    <span
+                      class:list={[
+                        'font-headline text-3xl sm:text-4xl leading-none',
+                        i === stats.length - 1 ? 'text-primary' : 'text-on-surface',
+                      ]}
+                    >
+                      {stat.value}
+                    </span>
+                    <span class="font-body text-xs text-on-surface-variant uppercase tracking-wider mt-1">
+                      {stat.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 02 / THE PERSON */}
+            <section id="person" class="flex flex-col gap-6">
+              <div>
+                <span class="font-mono text-xs text-primary uppercase tracking-widest">
+                  02 / The Introduction &bull; Elite Files
+                </span>
+                <h2 class="font-headline text-3xl text-on-surface uppercase tracking-tight mt-1">
+                  Meet {member.name.split('—')[0].trim()}.
+                </h2>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                  <p class="font-headline text-2xl text-primary leading-tight">{member.role}</p>
+                  <div class="w-20 h-1.5 bg-primary rounded-full" aria-hidden="true" />
+
+                  {(member.verdict_title || member.verdict_subtitle) && (
+                    <div class="mt-2 p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col gap-2">
+                      <span class="font-mono text-xs text-primary uppercase tracking-widest">
+                        The Final Verdict.
+                      </span>
+                      {member.verdict_title && (
+                        <p class="font-headline text-lg text-on-surface">{member.verdict_title}</p>
+                      )}
+                      {member.verdict_subtitle && (
+                        <p class="text-sm text-on-surface-variant">{member.verdict_subtitle}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div class="lg:col-span-7 flex flex-col gap-4">
+                  {bioParagraphs.length > 0 ? (
+                    bioParagraphs.map((para) => (
+                      <p class="text-base text-on-surface-variant leading-relaxed">{para}</p>
+                    ))
+                  ) : (
+                    <p class="text-base text-on-surface-variant leading-relaxed">
+                      Biography details will be added soon by the Elite organizing board.
+                    </p>
+                  )}
+
+                  {member.highlight_line && (
+                    <p class="font-headline text-lg text-primary">{member.highlight_line}</p>
+                  )}
+
+                  {member.quote && (
+                    <blockquote class="text-sm sm:text-base text-on-surface border-l-2 border-primary pl-4 py-1 italic">
+                      {member.quote}
+                    </blockquote>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* 03 / THE ARSENAL */}
+            <section
+              id="arsenal"
+              class="rounded-md bg-surface-container border border-outline-variant p-6 md:p-10 flex flex-col gap-5"
+            >
+              <div>
+                <span class="font-mono text-xs text-primary uppercase tracking-widest">
+                  03 / The Arsenal
+                </span>
+                <h2 class="font-headline text-3xl text-on-surface uppercase tracking-tight mt-1">
+                  What I Bring To The Table
+                </h2>
+                <p class="text-sm text-on-surface-variant max-w-2xl mt-1">
+                  The skills, instincts, and strengths that shape the way I work, lead, and build
+                  with the team.
+                </p>
+              </div>
+              {member.skills.length > 0 ? (
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                  {member.skills.map((skill) => (
+                    <span class="px-5 py-2 rounded-sm border border-primary/40 bg-surface-lowest text-on-surface font-body text-xs font-semibold uppercase tracking-wider">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p class="text-sm text-on-surface-variant">No skills listed yet.</p>
+              )}
+            </section>
+
+            {/* Explore Other Members */}
+            {otherMembers.length > 0 && (
+              <section class="flex flex-col gap-5">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div>
+                    <span class="font-mono text-xs text-primary uppercase tracking-widest">
+                      The Collective / Directory
+                    </span>
+                    <h2 class="font-headline text-2xl text-on-surface uppercase mt-1">
+                      Explore Other Member Portfolios
+                    </h2>
+                  </div>
+                  <a href="/members" class="text-sm font-semibold text-primary hover:underline">
+                    View all {allMembers.length} &rarr;
+                  </a>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {otherMembers.map((other) => (
+                    <a
+                      href={`/members/${other.slug}`}
+                      class="p-4 rounded-md bg-surface-container border border-outline-variant hover:bg-secondary-container hover:border-primary flex items-center gap-3.5 transition-colors"
+                    >
+                      <img
+                        src={
+                          safeUrl(other.image_url, { allowRelative: true }) ||
+                          '/images/avatar_exec_1.webp'
+                        }
+                        alt={other.name}
+                        width="48"
+                        height="48"
+                        loading="lazy"
+                        class="w-12 h-12 rounded-full object-cover shrink-0"
+                      />
+                      <div class="min-w-0">
+                        <p class="font-body text-sm font-semibold text-on-surface truncate">
+                          {other.name}
+                        </p>
+                        <p class="font-mono text-xs text-primary truncate">{other.role}</p>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )
+      }
+
+      <!-- 04 / Footer -->
+      <footer class="mt-auto pt-8 border-t border-outline-variant flex flex-col gap-8 pb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-7">
+            <span class="font-mono text-xs text-primary uppercase tracking-widest">
+              04 / The Next Move
+            </span>
+            <h2
+              class="font-headline text-3xl sm:text-4xl text-on-surface uppercase leading-tight mt-1"
+            >
+              Let&rsquo;s Make Something Matter.
+            </h2>
+          </div>
+          <div class="lg:col-span-5 lg:text-right">
+            <p class="text-sm text-on-surface-variant">
+              Open to collaborations, ideas, and conversations.
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="pt-6 border-t border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <a href="/" class="inline-flex items-center gap-3">
+            <BrandLogo size="sm" showTagline={true} />
+          </a>
+          <div
+            class="flex flex-wrap items-center gap-5 font-mono text-xs uppercase tracking-wider text-on-surface"
+          >
+            <a href="/" class="hover:text-primary">Home</a>
+            <a href="/members" class="hover:text-primary">Members</a>
+            <a href="/events" class="hover:text-primary">Events</a>
+            <a href="/contact" class="hover:text-primary">Contact</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script is:inline>
+      (function () {
+        const btn = document.getElementById('copy-profile-url-btn');
+        const label = document.getElementById('copy-profile-url-label');
+        if (!btn || !label) return;
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            label.textContent = 'Copied!';
+            setTimeout(() => {
+              label.textContent = 'Copy Link';
+            }, 2000);
+          } catch {
+            label.textContent = 'Copy URL manually';
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

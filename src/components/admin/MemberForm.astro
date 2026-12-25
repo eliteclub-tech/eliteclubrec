@@ -1,0 +1,479 @@
+---
+import type { Member } from '@/lib/types';
+
+export interface Props {
+  mode: 'create' | 'edit';
+  member?: Member;
+}
+
+const { mode, member } = Astro.props;
+const endpoint =
+  mode === 'edit' && member ? `/api/admin/members/${member.id}` : '/api/admin/members';
+const method = mode === 'edit' ? 'PATCH' : 'POST';
+---
+
+<form
+  id="admin-member-form"
+  data-endpoint={endpoint}
+  data-method={method}
+  class="rounded-3xl bg-surface-container border border-outline-variant p-6 md:p-8 flex flex-col gap-6"
+>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Full Name *</span>
+      <input
+        id="member-name-input"
+        name="name"
+        type="text"
+        required
+        maxlength="120"
+        value={member?.name ?? ''}
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Permanent URL Slug *</span>
+      <input
+        id="member-slug-input"
+        name="slug"
+        type="text"
+        required
+        maxlength="80"
+        value={member?.slug ?? ''}
+        placeholder="alex-rivera"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface font-mono text-sm focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Designation / Role *</span>
+      <input
+        name="role"
+        type="text"
+        required
+        maxlength="120"
+        value={member?.role ?? ''}
+        placeholder="e.g. Vice President"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Team Group *</span>
+      <select
+        name="team_group"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      >
+        <option value="executive" selected={member?.team_group === 'executive'}>Executives</option>
+        <option value="events" selected={!member || member.team_group === 'events'}
+          >Events Team</option
+        >
+        <option value="tech" selected={member?.team_group === 'tech'}>Tech &amp; AI</option>
+        <option value="design" selected={member?.team_group === 'design'}>Design &amp; Media</option
+        >
+        <option value="operations" selected={member?.team_group === 'operations'}
+          >Operations &amp; PR</option
+        >
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Tenure *</span>
+      <input
+        name="tenure"
+        type="text"
+        required
+        pattern="\d{4}-\d{2}"
+        value={member?.tenure ?? '2026-27'}
+        placeholder="2026-27"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface font-mono text-sm focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Display Order</span>
+      <input
+        name="display_order"
+        type="number"
+        min="0"
+        max="999"
+        value={member?.display_order ?? 0}
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Department</span>
+      <input
+        name="department"
+        type="text"
+        maxlength="120"
+        value={member?.department ?? ''}
+        placeholder="Computer Science"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Academic Year</span>
+      <input
+        name="academic_year"
+        type="text"
+        maxlength="60"
+        value={member?.academic_year ?? ''}
+        placeholder="Third Year"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+  </div>
+
+  <label class="flex flex-col gap-1.5">
+    <span class="text-sm font-semibold text-on-surface">Hero Tagline</span>
+    <input
+      name="tagline"
+      type="text"
+      maxlength="200"
+      value={member?.tagline ?? ''}
+      placeholder="Short memorable line shown under their name"
+      class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+    />
+  </label>
+
+  <label class="flex flex-col gap-1.5">
+    <span class="text-sm font-semibold text-on-surface">Short Intro</span>
+    <textarea
+      name="short_intro"
+      rows="2"
+      maxlength="400"
+      class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      >{member?.short_intro ?? ''}</textarea
+    >
+  </label>
+
+  <label class="flex flex-col gap-1.5">
+    <span class="text-sm font-semibold text-on-surface">Biography</span>
+    <textarea
+      name="biography"
+      rows="5"
+      maxlength="5000"
+      placeholder="Separate paragraphs with a blank line."
+      class="px-4 py-3 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none resize-y"
+      >{member?.biography ?? ''}</textarea
+    >
+  </label>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Skills (comma-separated)</span>
+      <input
+        name="skills"
+        type="text"
+        value={member?.skills.join(', ') ?? ''}
+        placeholder="Leadership, TypeScript, Public Speaking"
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1.5">
+      <span class="text-sm font-semibold text-on-surface">Quote</span>
+      <input
+        name="quote"
+        type="text"
+        maxlength="260"
+        value={member?.quote ?? ''}
+        class="px-4 py-2.5 rounded-xl bg-surface-lowest border border-outline-variant text-on-surface focus:border-primary outline-none"
+      />
+    </label>
+  </div>
+
+  <!-- Photo Upload -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div
+      class="p-5 rounded-2xl bg-surface-lowest border border-outline-variant flex flex-col gap-3"
+    >
+      <span class="text-sm font-semibold text-on-surface">Profile Photo</span>
+      <div class="flex items-center gap-4">
+        <img
+          id="member-img-preview"
+          src={member?.image_url || '/images/avatar_exec_1.webp'}
+          alt="Member profile preview"
+          class="w-16 h-16 rounded-full object-cover border border-outline-variant shrink-0"
+        />
+        <div class="flex-1 flex flex-col gap-2 min-w-0">
+          <input
+            id="member-image-url"
+            name="image_url"
+            type="text"
+            value={member?.image_url ?? ''}
+            placeholder="/images/... or storage URL"
+            class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-xs text-on-surface outline-none"
+          />
+          <label
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold w-fit cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload</span>
+            <span>Upload Photo</span>
+            <input
+              id="member-file-upload"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              class="sr-only"
+            />
+          </label>
+        </div>
+      </div>
+      <p id="member-upload-status" class="text-xs text-on-surface-variant"></p>
+    </div>
+
+    <div
+      class="p-5 rounded-2xl bg-surface-lowest border border-outline-variant flex flex-col gap-3"
+    >
+      <span class="text-sm font-semibold text-on-surface"
+        >Transparent Cutout Portrait (Optional)</span
+      >
+      <input
+        id="member-cutout-url"
+        name="cutout_image_url"
+        type="text"
+        value={member?.cutout_image_url ?? ''}
+        placeholder="Optional PNG/WebP cutout for 3D stage"
+        class="w-full px-3 py-2 rounded-xl bg-surface-container border border-outline-variant text-xs text-on-surface outline-none"
+      />
+      <label
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold w-fit cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload</span>
+        <span>Upload Cutout</span>
+        <input
+          id="member-cutout-upload"
+          type="file"
+          accept="image/png,image/webp"
+          class="sr-only"
+        />
+      </label>
+      <p id="member-cutout-status" class="text-xs text-on-surface-variant"></p>
+    </div>
+  </div>
+
+  <!-- Social links -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <label class="flex flex-col gap-1">
+      <span class="text-xs font-semibold text-on-surface-variant">LinkedIn URL</span>
+      <input
+        name="social_linkedin"
+        type="url"
+        value={member?.social_links.linkedin ?? ''}
+        class="px-3.5 py-2 rounded-xl bg-surface-lowest border border-outline-variant text-sm outline-none"
+      />
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-xs font-semibold text-on-surface-variant">GitHub URL</span>
+      <input
+        name="social_github"
+        type="url"
+        value={member?.social_links.github ?? ''}
+        class="px-3.5 py-2 rounded-xl bg-surface-lowest border border-outline-variant text-sm outline-none"
+      />
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-xs font-semibold text-on-surface-variant">Instagram URL</span>
+      <input
+        name="social_instagram"
+        type="url"
+        value={member?.social_links.instagram ?? ''}
+        class="px-3.5 py-2 rounded-xl bg-surface-lowest border border-outline-variant text-sm outline-none"
+      />
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-xs font-semibold text-on-surface-variant">Website URL</span>
+      <input
+        name="social_website"
+        type="url"
+        value={member?.social_links.website ?? ''}
+        class="px-3.5 py-2 rounded-xl bg-surface-lowest border border-outline-variant text-sm outline-none"
+      />
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-xs font-semibold text-on-surface-variant">Public Email</span>
+      <input
+        name="social_email"
+        type="email"
+        value={member?.social_links.email ?? ''}
+        class="px-3.5 py-2 rounded-xl bg-surface-lowest border border-outline-variant text-sm outline-none"
+      />
+    </label>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-6">
+    <label class="inline-flex items-center gap-2 cursor-pointer">
+      <input
+        name="is_published"
+        type="checkbox"
+        checked={member?.is_published ?? false}
+        class="w-4 h-4 accent-[#570095]"
+      />
+      <span class="text-sm font-medium text-on-surface">Published (visible publicly)</span>
+    </label>
+    <label class="inline-flex items-center gap-2 cursor-pointer">
+      <input
+        name="is_featured"
+        type="checkbox"
+        checked={member?.is_featured ?? false}
+        class="w-4 h-4 accent-[#570095]"
+      />
+      <span class="text-sm font-medium text-on-surface">Featured</span>
+    </label>
+  </div>
+
+  <div
+    class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-outline-variant"
+  >
+    <p id="member-form-status" role="status" aria-live="polite" class="text-sm font-medium"></p>
+    <div class="flex items-center gap-3">
+      <a
+        href="/admin/members"
+        class="px-5 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-sm font-semibold"
+      >
+        Cancel
+      </a>
+      <button
+        id="member-save-btn"
+        type="submit"
+        class="px-7 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container hover:text-on-primary transition-colors cursor-pointer disabled:opacity-60"
+      >
+        {mode === 'edit' ? 'Save Changes' : 'Create Member'}
+      </button>
+    </div>
+  </div>
+</form>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('admin-member-form');
+    if (!(form instanceof HTMLFormElement)) return;
+    const nameInput = document.getElementById('member-name-input');
+    const slugInput = document.getElementById('member-slug-input');
+    const saveBtn = document.getElementById('member-save-btn');
+    const formStatus = document.getElementById('member-form-status');
+    const modeIsCreate = form.getAttribute('data-method') === 'POST';
+
+    if (
+      modeIsCreate &&
+      nameInput instanceof HTMLInputElement &&
+      slugInput instanceof HTMLInputElement
+    ) {
+      let touched = false;
+      slugInput.addEventListener('input', () => {
+        touched = slugInput.value.trim().length > 0;
+      });
+      nameInput.addEventListener('input', () => {
+        if (!touched) {
+          slugInput.value = nameInput.value
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 80);
+        }
+      });
+    }
+
+    async function wireUpload(inputId, targetId, statusId, previewId) {
+      const input = document.getElementById(inputId);
+      const target = document.getElementById(targetId);
+      const status = document.getElementById(statusId);
+      const preview = previewId ? document.getElementById(previewId) : null;
+      if (!(input instanceof HTMLInputElement)) return;
+      input.addEventListener('change', async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        if (status) status.textContent = 'Uploading...';
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('folder', 'members');
+        try {
+          const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (status) status.textContent = data.error || 'Upload failed.';
+          } else {
+            if (target instanceof HTMLInputElement) target.value = data.url;
+            if (preview instanceof HTMLImageElement) preview.src = data.url;
+            if (status) status.textContent = 'Uploaded successfully.';
+          }
+        } catch {
+          if (status) status.textContent = 'Network error during upload.';
+        }
+      });
+    }
+
+    wireUpload(
+      'member-file-upload',
+      'member-image-url',
+      'member-upload-status',
+      'member-img-preview',
+    );
+    wireUpload('member-cutout-upload', 'member-cutout-url', 'member-cutout-status', null);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!(saveBtn instanceof HTMLButtonElement)) return;
+      const fd = new FormData(form);
+      const payload = {
+        name: String(fd.get('name') || ''),
+        slug: String(fd.get('slug') || ''),
+        role: String(fd.get('role') || ''),
+        team_group: String(fd.get('team_group') || 'events'),
+        tenure: String(fd.get('tenure') || '2026-27'),
+        display_order: Number(fd.get('display_order') || 0),
+        department: String(fd.get('department') || ''),
+        academic_year: String(fd.get('academic_year') || ''),
+        tagline: String(fd.get('tagline') || ''),
+        short_intro: String(fd.get('short_intro') || ''),
+        biography: String(fd.get('biography') || ''),
+        quote: String(fd.get('quote') || ''),
+        skills: String(fd.get('skills') || ''),
+        image_url: String(fd.get('image_url') || ''),
+        cutout_image_url: String(fd.get('cutout_image_url') || ''),
+        social_linkedin: String(fd.get('social_linkedin') || ''),
+        social_github: String(fd.get('social_github') || ''),
+        social_instagram: String(fd.get('social_instagram') || ''),
+        social_website: String(fd.get('social_website') || ''),
+        social_email: String(fd.get('social_email') || ''),
+        is_published: fd.get('is_published') === 'on',
+        is_featured: fd.get('is_featured') === 'on',
+      };
+
+      saveBtn.disabled = true;
+      if (formStatus) {
+        formStatus.className = 'text-sm font-medium text-on-surface-variant';
+        formStatus.textContent = 'Saving...';
+      }
+
+      try {
+        const res = await fetch(form.getAttribute('data-endpoint') || '/api/admin/members', {
+          method: form.getAttribute('data-method') || 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (formStatus) {
+            formStatus.className = 'text-sm font-medium text-error';
+            formStatus.textContent = data.error || 'Could not save member.';
+          }
+          saveBtn.disabled = false;
+        } else {
+          window.location.href = '/admin/members?saved=1';
+        }
+      } catch {
+        if (formStatus) {
+          formStatus.className = 'text-sm font-medium text-error';
+          formStatus.textContent = 'Network error. Please try again.';
+        }
+        saveBtn.disabled = false;
+      }
+    });
+  })();
+</script>

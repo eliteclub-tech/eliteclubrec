@@ -1,0 +1,156 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/about', label: 'About' },
+  { href: '/activities', label: 'Activities' },
+  { href: '/members', label: 'Members' },
+  { href: '/events', label: 'Events' },
+  { href: '/contact', label: 'Contact us' },
+];
+
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+---
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<header class="sticky top-0 z-40 px-4 md:px-6 pt-4 pb-2">
+  <div class="max-w-7xl mx-auto">
+    <nav
+      aria-label="Primary navigation"
+      class="flex items-center justify-between gap-4 px-4 md:px-6 py-2.5 rounded-full bg-surface-lowest/95 backdrop-blur-md border border-outline-variant shadow-sm transition-colors duration-150"
+    >
+      <a
+        href="/"
+        aria-label="Elite Club Home"
+        class="inline-flex items-center rounded-xl pr-2 hover:opacity-90 transition-opacity"
+      >
+        <BrandLogo size="md" showTagline={false} />
+      </a>
+
+      <div class="hidden lg:flex items-center gap-6">
+        {
+          navLinks.map((link) => (
+            <a
+              href={link.href}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+              class:list={[
+                'font-body text-sm font-semibold tracking-wide transition-colors duration-150',
+                isActive(link.href) ? 'text-primary' : 'text-on-surface-variant hover:text-primary',
+              ]}
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="/events"
+          class="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full bg-primary text-on-primary font-body text-xs font-semibold tracking-wide hover:bg-primary-container hover:text-on-primary transition-colors duration-150"
+        >
+          Explore Events
+        </a>
+        <ThemeToggle />
+        <button
+          id="open-mobile-menu-btn"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-haspopup="dialog"
+          aria-controls="mobile-drawer"
+          class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-high text-on-surface hover:bg-secondary-container hover:text-on-secondary-container transition-colors duration-150 cursor-pointer"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<dialog
+  id="mobile-drawer"
+  aria-labelledby="mobile-drawer-title"
+  class="p-6 bg-surface-lowest border-l border-outline-variant shadow-xl w-80 max-w-[90vw] ml-auto h-full max-h-none m-0"
+>
+  <div class="flex items-center justify-between mb-8">
+    <h2 id="mobile-drawer-title" class="sr-only">Elite Navigation Menu</h2>
+    <BrandLogo size="sm" />
+    <button
+      type="button"
+      data-close-dialog="mobile-drawer"
+      aria-label="Close navigation menu"
+      class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-high text-on-surface hover:bg-secondary-container cursor-pointer"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+  <nav aria-label="Mobile navigation" class="flex flex-col gap-1">
+    <a
+      href="/"
+      class:list={[
+        'px-4 py-3 rounded-xl font-body text-base font-semibold transition-colors',
+        pathname === '/'
+          ? 'bg-secondary-container text-on-secondary-container'
+          : 'text-on-surface hover:bg-surface-high',
+      ]}
+    >
+      Home
+    </a>
+    {
+      navLinks.map((link) => (
+        <a
+          href={link.href}
+          class:list={[
+            'px-4 py-3 rounded-xl font-body text-base font-semibold transition-colors',
+            isActive(link.href)
+              ? 'bg-secondary-container text-on-secondary-container'
+              : 'text-on-surface hover:bg-surface-high',
+          ]}
+        >
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="mt-8 pt-6 border-t border-outline-variant flex flex-col gap-3">
+    <a
+      href="/events"
+      class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-primary text-on-primary font-body text-sm font-semibold"
+    >
+      <span>Explore Events</span>
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+    </a>
+    <a
+      href="/admin/login"
+      class="inline-flex items-center justify-center gap-1.5 text-xs font-mono text-on-surface-variant hover:text-primary"
+    >
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+      <span>Admin Portal</span>
+    </a>
+  </div>
+</dialog>
+
+<script is:inline>
+  (function () {
+    const openBtn = document.getElementById('open-mobile-menu-btn');
+    const drawer = document.getElementById('mobile-drawer');
+    if (openBtn && drawer instanceof HTMLDialogElement) {
+      openBtn.addEventListener('click', () => drawer.showModal());
+      drawer.addEventListener('click', (e) => {
+        if (e.target === drawer) drawer.close();
+      });
+    }
+    document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-close-dialog');
+        const dlg = id ? document.getElementById(id) : null;
+        if (dlg instanceof HTMLDialogElement) dlg.close();
+      });
+    });
+  })();
+</script>

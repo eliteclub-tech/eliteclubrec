@@ -1,0 +1,225 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import ConfirmDialog from '@/components/admin/ConfirmDialog.astro';
+import { getAdminMembers } from '@/lib/queries/content';
+import { TEAM_GROUP_LABELS } from '@/lib/types';
+import { safeUrl } from '@/lib/utils/security';
+
+const members = await getAdminMembers(Astro.request, Astro.cookies);
+const savedBanner = Astro.url.searchParams.get('saved') === '1';
+---
+
+<AdminLayout title="Manage Members" active="members">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+    <div>
+      <span class="font-mono text-xs uppercase tracking-widest text-primary">Directory</span>
+      <h1 class="font-headline text-3xl text-on-surface mt-1">
+        Members ({members.length})
+      </h1>
+    </div>
+    <a
+      href="/admin/members/new"
+      class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold w-fit"
+    >
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+      <span>Add Member</span>
+    </a>
+  </div>
+
+  {
+    savedBanner && (
+      <div
+        role="status"
+        class="mb-5 px-4 py-3 rounded-xl bg-success-container text-on-success-container text-sm font-medium"
+      >
+        Member profile saved successfully.
+      </div>
+    )
+  }
+
+  <p
+    id="members-action-msg"
+    role="status"
+    class="hidden mb-4 px-4 py-2.5 rounded-xl text-sm font-medium"
+  >
+  </p>
+
+  {
+    members.length === 0 ? (
+      <div class="p-12 rounded-3xl bg-surface-container border border-outline-variant text-center">
+        <h2 class="font-headline text-xl text-on-surface mb-2">No members yet</h2>
+        <p class="text-sm text-on-surface-variant mb-5">
+          Run <code class="font-mono text-xs">supabase/seed.sql</code> to populate 26 starter
+          profiles or add members manually.
+        </p>
+        <a
+          href="/admin/members/new"
+          class="px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold"
+        >
+          Add Member
+        </a>
+      </div>
+    ) : (
+      <div class="rounded-3xl bg-surface-lowest border border-outline-variant overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container text-xs font-mono uppercase text-on-surface-variant">
+                <th class="px-5 py-3.5">Member</th>
+                <th class="px-5 py-3.5">Team</th>
+                <th class="px-5 py-3.5">Visibility</th>
+                <th class="px-5 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant/60">
+              {members.map((m) => (
+                <tr data-member-row={m.id} class="hover:bg-surface-low/60">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <img
+                        src={
+                          safeUrl(m.image_url, { allowRelative: true }) ||
+                          '/images/avatar_exec_1.webp'
+                        }
+                        alt=""
+                        width="40"
+                        height="40"
+                        class="w-10 h-10 rounded-full object-cover shrink-0 border border-outline-variant"
+                      />
+                      <div class="min-w-0">
+                        <p class="font-semibold text-on-surface truncate">{m.name}</p>
+                        <p class="font-mono text-xs text-on-surface-variant truncate">
+                          {m.role} &middot; /members/{m.slug}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-5 py-3.5 whitespace-nowrap text-on-surface-variant">
+                    {TEAM_GROUP_LABELS[m.team_group]}
+                  </td>
+                  <td class="px-5 py-3.5 whitespace-nowrap">
+                    <span
+                      class:list={[
+                        'inline-flex px-3 py-1 rounded-full font-mono text-[11px] uppercase tracking-wider',
+                        m.is_published
+                          ? 'bg-secondary-container text-on-secondary-container'
+                          : 'bg-surface-highest text-on-surface-variant',
+                      ]}
+                    >
+                      {m.is_published ? 'Published' : 'Hidden'}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5">
+                    <div class="flex flex-wrap items-center justify-end gap-1.5">
+                      {m.is_published && (
+                        <a
+                          href={`/members/${m.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="px-3 py-1.5 rounded-full border border-outline-variant text-xs font-semibold hover:border-primary hover:text-primary"
+                        >
+                          View
+                        </a>
+                      )}
+                      <a
+                        href={`/admin/members/${m.id}/edit`}
+                        class="px-3 py-1.5 rounded-full bg-surface-high text-on-surface text-xs font-semibold hover:bg-secondary-container"
+                      >
+                        Edit
+                      </a>
+                      <button
+                        type="button"
+                        data-toggle-member={m.id}
+                        data-next-published={m.is_published ? 'false' : 'true'}
+                        class="px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold cursor-pointer"
+                      >
+                        {m.is_published ? 'Unpublish' : 'Publish'}
+                      </button>
+                      <button
+                        type="button"
+                        data-delete-member={m.id}
+                        data-delete-name={m.name}
+                        class="px-3 py-1.5 rounded-full bg-error-container text-on-error-container text-xs font-semibold cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+
+  <ConfirmDialog
+    id="delete-member-dialog"
+    title="Delete member profile?"
+    body="This permanently removes the member profile."
+    confirmLabel="Delete Member"
+  />
+
+  <script is:inline>
+    (function () {
+      const msg = document.getElementById('members-action-msg');
+      const dlg = document.getElementById('delete-member-dialog');
+      let pendingDeleteId = null;
+
+      function notify(text, isErr) {
+        if (!msg) return;
+        msg.textContent = text;
+        msg.className = isErr
+          ? 'mb-4 px-4 py-2.5 rounded-xl text-sm font-medium bg-error-container text-on-error-container'
+          : 'mb-4 px-4 py-2.5 rounded-xl text-sm font-medium bg-success-container text-on-success-container';
+      }
+
+      document.querySelectorAll('[data-toggle-member]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-toggle-member');
+          const next = btn.getAttribute('data-next-published') === 'true';
+          if (!id) return;
+          const res = await fetch(`/api/admin/members/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_published: next }),
+          });
+          if (res.ok) {
+            window.location.reload();
+          } else {
+            const data = await res.json().catch(() => ({}));
+            notify(data.error || 'Could not update member visibility.', true);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-delete-member]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pendingDeleteId = btn.getAttribute('data-delete-member');
+          const name = btn.getAttribute('data-delete-name') || 'this member';
+          const body = document.getElementById('delete-member-dialog-body');
+          if (body)
+            body.textContent = `Permanently delete "${name}"? This action cannot be undone.`;
+          if (dlg instanceof HTMLDialogElement) dlg.showModal();
+        });
+      });
+
+      if (dlg instanceof HTMLDialogElement) {
+        dlg.querySelector('[data-confirm-cancel]')?.addEventListener('click', () => dlg.close());
+        dlg.querySelector('[data-confirm-ok]')?.addEventListener('click', async () => {
+          if (!pendingDeleteId) return;
+          const res = await fetch(`/api/admin/members/${pendingDeleteId}`, { method: 'DELETE' });
+          dlg.close();
+          if (res.ok) {
+            document.querySelector(`[data-member-row="${pendingDeleteId}"]`)?.remove();
+            notify('Member profile deleted.', false);
+          } else {
+            const data = await res.json().catch(() => ({}));
+            notify(data.error || 'Could not delete member.', true);
+          }
+        });
+      }
+    })();
+  </script>
+</AdminLayout>

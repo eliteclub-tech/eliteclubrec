@@ -1,0 +1,154 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import { getPublishedEvents } from '@/lib/queries/content';
+import { formatEventDate, safeUrl } from '@/lib/utils/security';
+
+const { events, usingPlaceholders } = await getPublishedEvents(Astro.request, Astro.cookies);
+const filters = ['all', 'upcoming', 'ongoing', 'completed'] as const;
+---
+
+<MainLayout
+  title="Events — Elite Club"
+  description="Browse upcoming, ongoing, and completed Elite Club events, workshops, and summits."
+  showPlaceholderBanner={usingPlaceholders}
+>
+  <section class="px-4 md:px-6 pt-12 pb-8">
+    <div class="max-w-7xl mx-auto">
+      <span class="font-mono text-xs uppercase tracking-widest text-primary"> Club Calendar </span>
+      <h1 class="font-headline text-[36px] md:text-[52px] leading-tight text-on-surface mt-1">
+        EVENTS
+      </h1>
+      <p class="text-base text-on-surface-variant mt-2 max-w-prose">
+        Updates published by administrators appear here immediately without rebuilding or
+        redeploying the website.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2 mt-7" role="group" aria-label="Filter events">
+        {
+          filters.map((status) => {
+            const count =
+              status === 'all' ? events.length : events.filter((e) => e.status === status).length;
+            return (
+              <button
+                type="button"
+                data-events-filter={status}
+                aria-pressed={status === 'all' ? 'true' : 'false'}
+                class:list={[
+                  'events-filter-btn px-5 py-2 rounded-full text-sm font-semibold capitalize transition-colors cursor-pointer',
+                  status === 'all'
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'bg-secondary-container text-on-secondary-container hover:bg-surface-variant',
+                ]}
+              >
+                {status} ({count})
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="px-4 md:px-6 pb-16">
+    <div class="max-w-7xl mx-auto">
+      {
+        events.length === 0 ? (
+          <div class="p-12 rounded-3xl bg-surface-container border border-outline-variant text-center">
+            <h2 class="font-headline text-2xl text-on-surface mb-2">No published events yet</h2>
+            <p class="text-sm text-on-surface-variant">
+              Check back soon or manage events in the Admin Dashboard.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {events.map((ev) => (
+                <article
+                  data-event-card
+                  data-event-status={ev.status}
+                  class="group rounded-3xl overflow-hidden bg-surface-lowest border border-outline-variant shadow-sm hover:shadow-lg hover:border-primary hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                >
+                  <a
+                    href={`/events/${ev.slug}`}
+                    class="block aspect-[16/10] overflow-hidden bg-surface-container relative"
+                  >
+                    <img
+                      src={
+                        safeUrl(ev.image_url, { allowRelative: true }) ||
+                        '/images/event_brochure.webp'
+                      }
+                      alt={`${ev.title} poster`}
+                      width="640"
+                      height="400"
+                      loading="lazy"
+                      class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-primary text-on-primary font-mono text-[11px] uppercase tracking-wider">
+                      {ev.status}
+                    </span>
+                  </a>
+                  <div class="p-6 flex-1 flex flex-col gap-3">
+                    <p class="font-mono text-xs text-primary">
+                      {formatEventDate(ev.event_date, ev.end_date)}
+                    </p>
+                    <h2 class="font-headline text-xl text-on-surface leading-snug">
+                      <a href={`/events/${ev.slug}`} class="hover:text-primary transition-colors">
+                        {ev.title}
+                      </a>
+                    </h2>
+                    <p class="text-sm text-on-surface-variant line-clamp-3 flex-1">
+                      {ev.summary || ev.description}
+                    </p>
+                    <div class="pt-3 border-t border-outline-variant/60 flex items-center justify-between gap-2 text-xs">
+                      <span class="text-on-surface-variant truncate">{ev.location}</span>
+                      <a
+                        href={`/events/${ev.slug}`}
+                        class="font-semibold text-primary whitespace-nowrap hover:underline"
+                      >
+                        Details &rarr;
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p
+              id="events-empty-filter"
+              class="hidden mt-8 p-10 rounded-3xl bg-surface-container border border-outline-variant text-center text-sm text-on-surface-variant"
+            >
+              No events match this status filter right now.
+            </p>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const btns = document.querySelectorAll('.events-filter-btn');
+      const cards = Array.from(document.querySelectorAll('[data-event-card]'));
+      const emptyMsg = document.getElementById('events-empty-filter');
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-events-filter') || 'all';
+          btns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'events-filter-btn px-5 py-2 rounded-full text-sm font-semibold capitalize transition-colors cursor-pointer bg-primary text-on-primary shadow-sm'
+              : 'events-filter-btn px-5 py-2 rounded-full text-sm font-semibold capitalize transition-colors cursor-pointer bg-secondary-container text-on-secondary-container hover:bg-surface-variant';
+          });
+          let count = 0;
+          cards.forEach((card) => {
+            const match = target === 'all' || card.getAttribute('data-event-status') === target;
+            card.classList.toggle('hidden', !match);
+            if (match) count += 1;
+          });
+          if (emptyMsg) emptyMsg.classList.toggle('hidden', count > 0);
+        });
+      });
+    })();
+  </script>
+</MainLayout>

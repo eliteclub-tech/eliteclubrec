@@ -1,0 +1,209 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import { getPublishedMembers } from '@/lib/queries/content';
+import { TEAM_GROUP_LABELS, type TeamGroup } from '@/lib/types';
+import { safeUrl } from '@/lib/utils/security';
+
+const { members, usingPlaceholders } = await getPublishedMembers(Astro.request, Astro.cookies);
+const groups: Array<'all' | TeamGroup> = [
+  'all',
+  'executive',
+  'events',
+  'tech',
+  'design',
+  'operations',
+];
+---
+
+<MainLayout
+  title="Members Directory — Elite Club"
+  description="Browse all published Elite Club member portfolios, roles, departments, and skills."
+  showPlaceholderBanner={usingPlaceholders}
+>
+  <section class="px-4 md:px-6 pt-12 pb-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-primary">
+            The Collective / {String(members.length).padStart(2, '0')} Profiles
+          </span>
+          <h1 class="font-headline text-[36px] md:text-[52px] leading-tight text-on-surface mt-1">
+            MEMBERS
+          </h1>
+          <p class="text-base text-on-surface-variant mt-2 max-w-prose">
+            Every published member has a permanent, shareable portfolio URL managed by the Elite
+            organizing board.
+          </p>
+        </div>
+
+        <label class="w-full md:w-80 relative flex items-center">
+          <span class="sr-only">Search members</span>
+          <span
+            class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[20px] pointer-events-none"
+            aria-hidden="true"
+          >
+            search
+          </span>
+          <input
+            id="member-search-input"
+            type="search"
+            placeholder="Search name, role, skill..."
+            class="w-full pl-11 pr-4 py-2.5 rounded-full bg-surface-lowest border border-outline-variant text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-secondary-container outline-none"
+          />
+        </label>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Filter members by team"
+      >
+        {
+          groups.map((group) => {
+            const count =
+              group === 'all'
+                ? members.length
+                : members.filter((m) => m.team_group === group).length;
+            return (
+              <button
+                type="button"
+                data-member-filter={group}
+                aria-pressed={group === 'all' ? 'true' : 'false'}
+                class:list={[
+                  'member-filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer',
+                  group === 'all'
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'bg-secondary-container text-on-secondary-container hover:bg-surface-variant',
+                ]}
+              >
+                {group === 'all' ? `All (${count})` : `${TEAM_GROUP_LABELS[group]} (${count})`}
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="px-4 md:px-6 pb-16">
+    <div class="max-w-7xl mx-auto">
+      {
+        members.length === 0 ? (
+          <div class="p-12 rounded-3xl bg-surface-container border border-outline-variant text-center">
+            <h2 class="font-headline text-2xl text-on-surface mb-2">No published members yet</h2>
+            <p class="text-sm text-on-surface-variant">
+              Administrators can publish member profiles from the Admin Dashboard.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div
+              id="members-grid"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+            >
+              {members.map((member, index) => {
+                const searchIndex = [
+                  member.name,
+                  member.role,
+                  member.department ?? '',
+                  member.tenure,
+                  ...member.skills,
+                ]
+                  .join(' ')
+                  .toLowerCase();
+                return (
+                  <a
+                    href={`/members/${member.slug}`}
+                    data-member-card
+                    data-team-group={member.team_group}
+                    data-search={searchIndex}
+                    class="group flex flex-col rounded-3xl overflow-hidden bg-surface-lowest border border-outline-variant shadow-sm hover:shadow-lg hover:border-primary hover:-translate-y-1 transition-all duration-300"
+                  >
+                    <div class="relative aspect-[4/3] overflow-hidden bg-surface-container">
+                      <img
+                        src={
+                          safeUrl(member.image_url, { allowRelative: true }) ||
+                          '/images/avatar_exec_1.webp'
+                        }
+                        alt={member.name}
+                        width="480"
+                        height="360"
+                        loading="lazy"
+                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-lowest/90 text-primary font-mono text-[11px] font-semibold border border-outline-variant/60">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col gap-1.5">
+                      <span class="font-mono text-[11px] uppercase tracking-wider text-primary">
+                        {TEAM_GROUP_LABELS[member.team_group]}
+                      </span>
+                      <h2 class="font-headline text-lg text-on-surface group-hover:text-primary transition-colors">
+                        {member.name}
+                      </h2>
+                      <p class="text-sm font-medium text-on-surface-variant">{member.role}</p>
+                      {member.department && (
+                        <p class="text-xs text-on-surface-variant/80 mt-auto pt-2 truncate">
+                          {member.department}
+                        </p>
+                      )}
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+            <p
+              id="members-empty-filter"
+              class="hidden mt-8 p-10 rounded-3xl bg-surface-container border border-outline-variant text-center text-sm text-on-surface-variant"
+            >
+              No members match your search or team filter.
+            </p>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const searchInput = document.getElementById('member-search-input');
+      const filterBtns = document.querySelectorAll('.member-filter-btn');
+      const cards = Array.from(document.querySelectorAll('[data-member-card]'));
+      const emptyMsg = document.getElementById('members-empty-filter');
+      let activeGroup = 'all';
+
+      function applyFilters() {
+        const q =
+          searchInput instanceof HTMLInputElement ? searchInput.value.trim().toLowerCase() : '';
+        let visible = 0;
+        cards.forEach((card) => {
+          const group = card.getAttribute('data-team-group') || '';
+          const hay = card.getAttribute('data-search') || '';
+          const matchesGroup = activeGroup === 'all' || group === activeGroup;
+          const matchesQuery = !q || hay.includes(q);
+          const show = matchesGroup && matchesQuery;
+          card.classList.toggle('hidden', !show);
+          if (show) visible += 1;
+        });
+        if (emptyMsg) emptyMsg.classList.toggle('hidden', visible > 0);
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeGroup = btn.getAttribute('data-member-filter') || 'all';
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'member-filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer bg-primary text-on-primary shadow-sm'
+              : 'member-filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer bg-secondary-container text-on-secondary-container hover:bg-surface-variant';
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+</MainLayout>

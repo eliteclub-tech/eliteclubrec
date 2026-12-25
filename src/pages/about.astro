@@ -1,0 +1,171 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+import { CLUB_META, PLACEHOLDER_FACULTY } from '@/lib/data/placeholders';
+---
+
+<MainLayout
+  title="About — Elite Club"
+  description="Learn about Elite Club's mission, vision, objectives, and faculty coordinators."
+>
+  <section class="px-4 md:px-6 pt-12 pb-10">
+    <div class="max-w-7xl mx-auto">
+      <div
+        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container mb-5"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+        <span class="font-mono text-xs uppercase tracking-wider">About Elite</span>
+      </div>
+      <h1
+        class="font-headline text-[36px] md:text-[52px] leading-tight text-on-surface text-balance max-w-3xl"
+      >
+        Where Student Leaders Build Lasting Impact
+      </h1>
+      <p class="mt-4 text-base md:text-lg text-on-surface-variant max-w-prose leading-relaxed">
+        Elite is a student-run leadership and innovation collective focused on helping peers turn
+        ideas into community programs, technical builds, and campus events.
+      </p>
+    </div>
+  </section>
+
+  <section class="px-4 md:px-6 py-8">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+      <article
+        class="p-8 rounded-3xl bg-surface-container border border-outline-variant flex flex-col gap-3"
+      >
+        <div class="flex items-center gap-2.5 text-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">flag</span>
+          <h2 class="font-headline text-2xl text-on-surface">MISSION</h2>
+        </div>
+        <p class="text-base leading-relaxed text-on-surface-variant">{CLUB_META.mission}</p>
+      </article>
+
+      <article
+        class="p-8 rounded-3xl bg-surface-container border border-outline-variant flex flex-col gap-3"
+      >
+        <div class="flex items-center gap-2.5 text-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <h2 class="font-headline text-2xl text-on-surface">VISION</h2>
+        </div>
+        <p class="text-base leading-relaxed text-on-surface-variant">{CLUB_META.vision}</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="px-4 md:px-6 py-10">
+    <div
+      class="max-w-7xl mx-auto rounded-3xl bg-surface-lowest border border-outline-variant p-8 md:p-10"
+    >
+      <h2 class="font-headline text-2xl md:text-3xl text-on-surface mb-6">CORE OBJECTIVES</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {
+          [
+            {
+              icon: 'groups',
+              title: 'Peer Leadership',
+              desc: 'Equip students to organize initiatives, facilitate discussions, and lead cross-functional teams.',
+            },
+            {
+              icon: 'build',
+              title: 'Hands-On Labs',
+              desc: 'Run practical workshops spanning public speaking, design systems, and engineering.',
+            },
+            {
+              icon: 'event',
+              title: 'Campus Summits',
+              desc: 'Host collaborative events connecting students with alumni and industry mentors.',
+            },
+            {
+              icon: 'diversity_3',
+              title: 'Inclusive Community',
+              desc: 'Welcome curious learners across departments and academic years.',
+            },
+          ].map((obj) => (
+            <div class="p-5 rounded-2xl bg-surface-container border border-outline-variant/70 flex flex-col gap-2">
+              <span class="material-symbols-outlined text-primary text-[26px]" aria-hidden="true">
+                {obj.icon}
+              </span>
+              <h3 class="font-body text-base font-semibold text-on-surface">{obj.title}</h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed">{obj.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="px-4 md:px-6 py-10">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="font-headline text-2xl md:text-3xl text-on-surface mb-2">
+        HISTORY &amp; ACHIEVEMENTS
+      </h2>
+      <p class="text-sm text-on-surface-variant mb-6">
+        Placeholder section — replace with verified club founding year, milestones, and awards.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {
+          [
+            {
+              year: 'Year TBA',
+              title: 'Club Charter (Placeholder)',
+              note: 'Add founding story and initial cohort details.',
+            },
+            {
+              year: 'Year TBA',
+              title: 'Flagship Initiative (Placeholder)',
+              note: 'Add a verified milestone or signature event.',
+            },
+            {
+              year: 'Year TBA',
+              title: 'Campus Recognition (Placeholder)',
+              note: 'Add verified awards or partnerships.',
+            },
+          ].map((item) => (
+            <article class="p-6 rounded-2xl bg-surface-lowest border border-dashed border-outline flex flex-col gap-2">
+              <span class="font-mono text-xs text-primary uppercase">{item.year}</span>
+              <h3 class="font-body text-lg font-semibold text-on-surface">{item.title}</h3>
+              <p class="text-sm text-on-surface-variant">{item.note}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="px-4 md:px-6 py-10 pb-16">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="font-headline text-2xl md:text-3xl text-on-surface mb-6">FACULTY COORDINATORS</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {
+          PLACEHOLDER_FACULTY.map((person) => (
+            <article
+              class:list={[
+                'p-7 rounded-3xl shadow-md flex flex-col justify-between gap-4',
+                person.accent ? 'bg-primary text-on-primary' : 'bg-primary-container text-white',
+              ]}
+            >
+              <div>
+                <span
+                  class:list={[
+                    'font-mono text-xs uppercase tracking-wider',
+                    person.accent ? 'text-on-primary/80' : 'text-[#f0dbff]',
+                  ]}
+                >
+                  {person.role}
+                </span>
+                <h3 class="font-body text-xl font-semibold mt-1">{person.name}</h3>
+              </div>
+              <p
+                class:list={[
+                  'text-sm leading-relaxed',
+                  person.accent ? 'text-on-primary/90' : 'text-[#f0dbff]',
+                ]}
+              >
+                {person.bio}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</MainLayout>

@@ -1,0 +1,123 @@
+---
+import { PLACEHOLDER_HERO_DECK, CLUB_META } from '@/lib/data/placeholders';
+---
+
+<section class="relative overflow-hidden px-4 md:px-6 pt-10 pb-14 lg:py-16">
+  <div class="hero-ambient-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+  <div
+    class="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center"
+  >
+    <div class="lg:col-span-6 flex flex-col gap-6 reveal-on-scroll">
+      <div
+        class="inline-flex items-center gap-2 self-start px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container"
+      >
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+        <span class="font-mono text-xs font-medium uppercase tracking-wider">
+          {CLUB_META.tagline}
+        </span>
+      </div>
+
+      <h1
+        class="font-headline text-[38px] leading-[1.08] sm:text-[48px] lg:text-[56px] tracking-[-0.02em] text-on-surface text-balance"
+      >
+        WHO ARE WE?
+      </h1>
+
+      <p
+        class="font-body text-base leading-relaxed text-on-surface-variant max-w-prose text-pretty"
+      >
+        Elite is a student-driven leadership and innovation club built for curious minds who want to
+        lead projects, host campus summits, and turn bold ideas into real community impact. Through
+        mentorship, hands-on workshops, and collaborative teams, we shape tomorrow&rsquo;s builders
+        and communicators.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href="/events"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary shadow-ambient hover:bg-primary-container hover:text-on-primary hover:-translate-y-0.5 transition-all duration-150 font-semibold text-sm tracking-wide"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span
+          >
+          <span>Explore Events</span>
+        </a>
+
+        <a
+          href="/members"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-secondary-container text-on-secondary-container hover:bg-surface-variant transition-colors duration-150 font-semibold text-sm tracking-wide"
+        >
+          <span>Meet the Team</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 flex justify-center py-4 reveal-on-scroll">
+      <div
+        id="hero-deck"
+        class="hero-deck relative w-[18.5rem] sm:w-[21rem] md:w-[24rem] h-[21rem] sm:h-[24rem] cursor-pointer select-none rounded-2xl"
+        role="button"
+        tabindex="0"
+        aria-label="Cycle featured club highlight cards"
+      >
+        {
+          PLACEHOLDER_HERO_DECK.map((card, index) => (
+            <div
+              data-deck-card
+              class:list={[
+                'hero-deck-card absolute inset-0 rounded-3xl bg-surface-lowest shadow-xl overflow-hidden border border-outline-variant flex flex-col',
+                index === 0 ? 'deck-pos-front' : index === 1 ? 'deck-pos-back1' : 'deck-pos-back2',
+              ]}
+            >
+              <div class="flex-1 overflow-hidden bg-surface-container">
+                <img
+                  src={card.src}
+                  alt={card.alt}
+                  width="960"
+                  height="720"
+                  class="w-full h-full object-cover"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              </div>
+              <div class="p-4 bg-surface-lowest flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-body text-base font-semibold text-on-surface">{card.title}</p>
+                  <p class="font-mono text-xs text-primary">{card.caption}</p>
+                </div>
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">
+                  style
+                </span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    const heroDeck = document.getElementById('hero-deck');
+    if (!heroDeck) return;
+    const cards = Array.from(heroDeck.querySelectorAll('[data-deck-card]'));
+    const positions = ['deck-pos-front', 'deck-pos-back1', 'deck-pos-back2'];
+    let idx = 0;
+
+    function cycle() {
+      idx = (idx + 1) % cards.length;
+      cards.forEach((card, i) => {
+        card.classList.remove(...positions);
+        card.classList.add(positions[(i - idx + cards.length) % cards.length]);
+      });
+    }
+
+    heroDeck.addEventListener('click', cycle);
+    heroDeck.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        cycle();
+      }
+    });
+  })();
+</script>

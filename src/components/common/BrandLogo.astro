@@ -1,0 +1,37 @@
+---
+export interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  showTagline?: boolean;
+}
+
+const { size = 'md', showTagline = false } = Astro.props;
+
+const imgClasses =
+  size === 'sm' ? 'h-7 w-auto' : size === 'lg' ? 'h-12 w-auto' : 'h-8 sm:h-9 w-auto';
+---
+
+<span class="inline-flex items-center gap-2.5">
+  <span
+    class="inline-flex items-center justify-center rounded-lg bg-[#010101] px-2 py-1 ring-1 ring-outline-variant/60 shrink-0"
+  >
+    <img
+      src="/logo/elite-logo.png"
+      alt="Elite — Where Leaders Are Made"
+      width="456"
+      height="246"
+      class={`${imgClasses} object-contain block`}
+      loading="eager"
+      decoding="async"
+    />
+  </span>
+  {
+    showTagline && (
+      <span class="hidden sm:flex flex-col leading-tight">
+        <span class="font-headline text-base text-on-surface tracking-tight">ELITE</span>
+        <span class="font-mono text-[11px] text-on-surface-variant tracking-wide uppercase">
+          Where Leaders Are Made
+        </span>
+      </span>
+    )
+  }
+</span>

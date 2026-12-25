@@ -1,0 +1,32 @@
+---
+import MainLayout from '@/layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Page Not Found — Elite Club"
+  description="The page you requested could not be found."
+  noindex={true}
+>
+  <section class="max-w-xl mx-auto px-4 py-24 text-center flex flex-col items-center gap-5">
+    <span
+      class="font-mono text-xs uppercase tracking-widest px-3.5 py-1 rounded-full bg-secondary-container text-on-secondary-container"
+    >
+      Error 404
+    </span>
+    <h1 class="font-headline text-4xl sm:text-5xl text-on-surface">Page Not Found</h1>
+    <p class="text-base text-on-surface-variant">
+      The link may be outdated or the page has been moved. Head back to explore Elite.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="/" class="px-6 py-3 rounded-full bg-primary text-on-primary font-semibold text-sm">
+        Back to Home
+      </a>
+      <a
+        href="/members"
+        class="px-6 py-3 rounded-full bg-secondary-container text-on-secondary-container font-semibold text-sm"
+      >
+        Members Directory
+      </a>
+    </div>
+  </section>
+</MainLayout>
