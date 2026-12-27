@@ -147,6 +147,20 @@ export function splitDisplayName(fullName: string): { first: string; rest: strin
 }
 
 /**
+ * Extract up to 2 crisp uppercase initials for monogram avatars when no photo is uploaded.
+ */
+export function getInitials(fullName: string): string {
+  const parts = fullName
+    .split('—')[0]
+    .trim()
+    .split(/[\s.]+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'EL';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+/**
  * Verify request Origin header matches current URL origin for CSRF protection.
  */
 export function isSameOrigin(request: Request, url: URL): boolean {

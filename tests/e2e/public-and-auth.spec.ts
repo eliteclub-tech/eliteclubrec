@@ -24,12 +24,16 @@ test.describe('Public Elite website', () => {
     const cards = page.locator('[data-member-card]');
     await expect(cards).toHaveCount(26);
 
-    // Spot-check first and 26th direct shareable URLs
-    const res1 = await page.goto('/members/member-01');
+    // Spot-check #1, #5 (Gopinath U rich profile), and #26 direct shareable URLs
+    const res1 = await page.goto('/members/lokshana-senthilkumar');
     expect(res1?.status()).toBe(200);
     await expect(page.getByText('ELITE MEMBER / 001')).toBeVisible();
 
-    const res26 = await page.goto('/members/member-26');
+    const res5 = await page.goto('/members/gopinath-u');
+    expect(res5?.status()).toBe(200);
+    await expect(page.getByText('ELITE MEMBER / 005')).toBeVisible();
+
+    const res26 = await page.goto('/members/kayalvizhi-v');
     expect(res26?.status()).toBe(200);
     await expect(page.getByText('ELITE MEMBER / 026')).toBeVisible();
   });
@@ -55,8 +59,9 @@ test.describe('Public Elite website', () => {
     expect(res.status()).toBe(200);
     const body = await res.text();
     expect(body).toContain('<urlset');
-    expect(body).toContain('/members/member-01');
-    expect(body).toContain('/members/member-26');
+    expect(body).toContain('/members/lokshana-senthilkumar');
+    expect(body).toContain('/members/gopinath-u');
+    expect(body).toContain('/members/kayalvizhi-v');
     expect(body).toContain('/events/sample-upcoming-summit');
   });
 

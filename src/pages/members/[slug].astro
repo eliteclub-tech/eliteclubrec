@@ -6,7 +6,7 @@ import ThemeToggle from '@/components/common/ThemeToggle.astro';
 import { getPublishedMemberBySlug, getPublishedMembers } from '@/lib/queries/content';
 import { getSiteUrl } from '@/lib/supabase/config';
 import { TEAM_GROUP_LABELS } from '@/lib/types';
-import { safeUrl, splitDisplayName } from '@/lib/utils/security';
+import { getInitials, safeUrl, splitDisplayName } from '@/lib/utils/security';
 
 const slug = (Astro.params.slug ?? '').trim();
 const [{ member, usingPlaceholders }, { members: allMembers }] = await Promise.all([
@@ -30,9 +30,9 @@ const nameParts = member
   ? splitDisplayName(member.name.split('—')[0].trim())
   : { first: '', rest: '' };
 const displayImage = member
-  ? safeUrl(member.cutout_image_url || member.image_url, { allowRelative: true }) ||
-    '/images/avatar_exec_1.webp'
-  : '/images/avatar_exec_1.webp';
+  ? safeUrl(member.cutout_image_url || member.image_url, { allowRelative: true })
+  : null;
+const ogImage = displayImage || '/logo/elite-logo.png';
 const isCutout = Boolean(member?.cutout_image_url);
 
 const linkedinUrl = safeUrl(member?.social_links.linkedin);
@@ -44,7 +44,7 @@ const emailHref = member?.social_links.email
   : null;
 
 const bioParagraphs = member?.biography
-  ? member.biography.split(/\n{2,}/).filter((p) => p.trim().length > 0)
+  ? member.biography.split(/\r?\n\s*\r?\n/).filter((p) => p.trim().length > 0)
   : [];
 
 const stats =
@@ -70,7 +70,7 @@ const personJsonLd = member
         name: 'Elite Club',
       },
       url: `${siteUrl}/members/${member.slug}`,
-      image: displayImage.startsWith('http') ? displayImage : `${siteUrl}${displayImage}`,
+      image: ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`,
       sameAs: [linkedinUrl, githubUrl, instagramUrl, websiteUrl].filter(Boolean),
     }
   : undefined;
@@ -84,7 +84,7 @@ const personJsonLd = member
       description={member
         ? member.short_intro || `${member.name} — ${member.role} at Elite Club.`
         : 'This member profile is unavailable or unpublished.'}
-      image={displayImage}
+      image={ogImage}
       type="profile"
       noindex={!member}
       jsonLd={personJsonLd}
@@ -210,12 +210,12 @@ const personJsonLd = member
                   </div>
 
                   <div class="cine-intro-enter flex flex-col items-start gap-3 pt-1">
-                    <h1 class="font-headline uppercase tracking-tight leading-[0.95] text-on-surface">
-                      <span class="block text-[46px] sm:text-[64px] lg:text-[74px] text-secondary">
+                    <h1 class="font-headline uppercase tracking-tight leading-[0.95] text-on-surface max-w-full">
+                      <span class="block text-[clamp(1.85rem,8.5vw,4.625rem)] text-secondary break-words">
                         {nameParts.first}
                       </span>
                       {nameParts.rest && (
-                        <span class="block text-[50px] sm:text-[72px] lg:text-[84px] text-on-surface">
+                        <span class="block text-[clamp(1.95rem,9.2vw,5.25rem)] text-on-surface break-words">
                           {nameParts.rest}
                         </span>
                       )}
@@ -397,18 +397,26 @@ const personJsonLd = member
                         </div>
                       </div>
 
-                      <div class="depth-photo-front cine-portrait-enter relative z-10 flex-1 flex items-end justify-center pt-4 pb-2">
-                        <img
-                          src={displayImage}
-                          alt={member.name}
-                          width="420"
-                          height="460"
-                          class:list={[
-                            isCutout
-                              ? 'w-[320px] sm:w-[380px] h-[360px] sm:h-[420px] object-contain object-bottom drop-shadow-2xl'
-                              : 'w-[280px] sm:w-[320px] aspect-square rounded-2xl object-cover shadow-xl border border-outline-variant mb-4',
-                          ]}
-                        />
+                      <div class="depth-photo-front cine-portrait-enter relative z-10 flex-1 flex items-center justify-center pt-4 pb-2">
+                        {displayImage ? (
+                          <img
+                            src={displayImage}
+                            alt={member.name}
+                            width="420"
+                            height="460"
+                            class:list={[
+                              isCutout
+                                ? 'w-[320px] sm:w-[380px] h-[360px] sm:h-[420px] object-contain object-bottom drop-shadow-2xl self-end'
+                                : 'w-[280px] sm:w-[320px] aspect-square rounded-2xl object-cover shadow-xl border border-outline-variant mb-4 self-end',
+                            ]}
+                          />
+                        ) : (
+                          <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-primary text-on-primary shadow-2xl border-4 border-surface-lowest flex items-center justify-center select-none">
+                            <span class="font-headline text-6xl sm:text-7xl tracking-tight">
+                              {getInitials(member.name)}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       <div class="depth-badge-float relative z-20 flex items-end justify-between gap-4 border-t border-outline-variant/60 bg-surface-container/95 -mx-6 -mb-6 px-6 py-4 pr-8">
@@ -454,10 +462,13 @@ const personJsonLd = member
               </div>
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, i) => (
-                  <div class="p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col gap-1">
+                  <div class="p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col justify-between gap-2">
                     <span
                       class:list={[
-                        'font-headline text-3xl sm:text-4xl leading-none',
+                        'font-headline leading-snug break-words',
+                        stat.value.length > 6
+                          ? 'text-lg sm:text-xl'
+                          : 'text-3xl sm:text-4xl leading-none',
                         i === stats.length - 1 ? 'text-primary' : 'text-on-surface',
                       ]}
                     >
@@ -578,17 +589,20 @@ const personJsonLd = member
                       href={`/members/${other.slug}`}
                       class="p-4 rounded-md bg-surface-container border border-outline-variant hover:bg-secondary-container hover:border-primary flex items-center gap-3.5 transition-colors"
                     >
-                      <img
-                        src={
-                          safeUrl(other.image_url, { allowRelative: true }) ||
-                          '/images/avatar_exec_1.webp'
-                        }
-                        alt={other.name}
-                        width="48"
-                        height="48"
-                        loading="lazy"
-                        class="w-12 h-12 rounded-full object-cover shrink-0"
-                      />
+                      {safeUrl(other.image_url, { allowRelative: true }) ? (
+                        <img
+                          src={safeUrl(other.image_url, { allowRelative: true })!}
+                          alt={other.name}
+                          width="48"
+                          height="48"
+                          loading="lazy"
+                          class="w-12 h-12 rounded-full object-cover shrink-0"
+                        />
+                      ) : (
+                        <span class="w-12 h-12 rounded-full bg-primary text-on-primary font-headline text-sm flex items-center justify-center shrink-0 select-none">
+                          {getInitials(other.name)}
+                        </span>
+                      )}
                       <div class="min-w-0">
                         <p class="font-body text-sm font-semibold text-on-surface truncate">
                           {other.name}

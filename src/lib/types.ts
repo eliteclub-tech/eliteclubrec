@@ -70,10 +70,10 @@ export interface ContactMessage {
 
 export const TEAM_GROUP_LABELS: Record<TeamGroup, string> = {
   executive: 'Executives',
-  events: 'Events Team',
-  tech: 'Tech & AI',
-  design: 'Design & Media',
-  operations: 'Operations & PR',
+  tech: 'Tech Team',
+  events: 'Event Team',
+  operations: 'Public Relations',
+  design: 'Media',
 };
 
 export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {

@@ -2,16 +2,16 @@
 import MainLayout from '@/layouts/MainLayout.astro';
 import { getPublishedMembers } from '@/lib/queries/content';
 import { TEAM_GROUP_LABELS, type TeamGroup } from '@/lib/types';
-import { safeUrl } from '@/lib/utils/security';
+import { getInitials, safeUrl } from '@/lib/utils/security';
 
 const { members, usingPlaceholders } = await getPublishedMembers(Astro.request, Astro.cookies);
 const groups: Array<'all' | TeamGroup> = [
   'all',
   'executive',
-  'events',
   'tech',
-  'design',
+  'events',
   'operations',
+  'design',
 ];
 ---
 
@@ -119,18 +119,23 @@ const groups: Array<'all' | TeamGroup> = [
                     data-search={searchIndex}
                     class="group flex flex-col rounded-3xl overflow-hidden bg-surface-lowest border border-outline-variant shadow-sm hover:shadow-lg hover:border-primary hover:-translate-y-1 transition-all duration-300"
                   >
-                    <div class="relative aspect-[4/3] overflow-hidden bg-surface-container">
-                      <img
-                        src={
-                          safeUrl(member.image_url, { allowRelative: true }) ||
-                          '/images/avatar_exec_1.webp'
-                        }
-                        alt={member.name}
-                        width="480"
-                        height="360"
-                        loading="lazy"
-                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
+                    <div class="relative aspect-[4/3] overflow-hidden bg-surface-container flex items-center justify-center">
+                      {safeUrl(member.image_url, { allowRelative: true }) ? (
+                        <img
+                          src={safeUrl(member.image_url, { allowRelative: true })!}
+                          alt={member.name}
+                          width="480"
+                          height="360"
+                          loading="lazy"
+                          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-secondary-container/70 via-surface-container to-surface-high">
+                          <span class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary text-on-primary font-headline text-2xl shadow-sm select-none">
+                            {getInitials(member.name)}
+                          </span>
+                        </div>
+                      )}
                       <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-lowest/90 text-primary font-mono text-[11px] font-semibold border border-outline-variant/60">
                         {String(index + 1).padStart(2, '0')}
                       </span>

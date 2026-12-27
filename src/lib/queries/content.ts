@@ -12,7 +12,14 @@ function normalizeMember(row: Record<string, unknown>): Member {
           Boolean(item && typeof item === 'object'),
         )
         .map((item) => ({ value: String(item.value ?? ''), label: String(item.label ?? '') }))
-    : [];
+    : rawStats && typeof rawStats === 'object'
+      ? Object.entries(rawStats as Record<string, unknown>)
+          .filter(([, val]) => val !== null && val !== undefined && String(val).trim() !== '')
+          .map(([label, val]) => ({
+            value: String(val),
+            label: label.replace(/_/g, ' '),
+          }))
+      : [];
 
   const rawSocials =
     row.social_links && typeof row.social_links === 'object' && !Array.isArray(row.social_links)

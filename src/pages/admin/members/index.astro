@@ -3,7 +3,7 @@ import AdminLayout from '@/layouts/AdminLayout.astro';
 import ConfirmDialog from '@/components/admin/ConfirmDialog.astro';
 import { getAdminMembers } from '@/lib/queries/content';
 import { TEAM_GROUP_LABELS } from '@/lib/types';
-import { safeUrl } from '@/lib/utils/security';
+import { getInitials, safeUrl } from '@/lib/utils/security';
 
 const members = await getAdminMembers(Astro.request, Astro.cookies);
 const savedBanner = Astro.url.searchParams.get('saved') === '1';
@@ -76,16 +76,19 @@ const savedBanner = Astro.url.searchParams.get('saved') === '1';
                 <tr data-member-row={m.id} class="hover:bg-surface-low/60">
                   <td class="px-5 py-3.5">
                     <div class="flex items-center gap-3">
-                      <img
-                        src={
-                          safeUrl(m.image_url, { allowRelative: true }) ||
-                          '/images/avatar_exec_1.webp'
-                        }
-                        alt=""
-                        width="40"
-                        height="40"
-                        class="w-10 h-10 rounded-full object-cover shrink-0 border border-outline-variant"
-                      />
+                      {safeUrl(m.image_url, { allowRelative: true }) ? (
+                        <img
+                          src={safeUrl(m.image_url, { allowRelative: true })!}
+                          alt=""
+                          width="40"
+                          height="40"
+                          class="w-10 h-10 rounded-full object-cover shrink-0 border border-outline-variant"
+                        />
+                      ) : (
+                        <span class="w-10 h-10 rounded-full bg-primary text-on-primary font-headline text-xs flex items-center justify-center shrink-0 select-none">
+                          {getInitials(m.name)}
+                        </span>
+                      )}
                       <div class="min-w-0">
                         <p class="font-semibold text-on-surface truncate">{m.name}</p>
                         <p class="font-mono text-xs text-on-surface-variant truncate">
