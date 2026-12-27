@@ -1,4 +1,4 @@
-# Elite Club — Portfolio & Management Portal
+# Elite Club — Portfolio & Management Portal 1
 
 Official web platform for **Elite** (_"Where Leaders Are Made"_), built with **Astro**, **TypeScript**, **Tailwind CSS v4**, **Supabase** (PostgreSQL, Auth, Storage, RLS), and **Netlify**.
 
