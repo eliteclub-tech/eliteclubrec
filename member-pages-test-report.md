@@ -69,7 +69,7 @@
 
 ## 4. Rich Profile Check — Gopinath U (`#5`)
 
-- **URL:** [http://localhost:4321/members/gopinath-u](http://localhost:4321/members/gopinath-u) (production: https://eliteclub-rec.netlify.app/members/gopinath-u)
+- **URL:** [http://localhost:4321/members/gopinath-u](http://localhost:4321/members/gopinath-u) (production: https://eliteclub-rec.vercel.app/members/gopinath-u)
 - **HTTP Status:** `200` · **Index Badge:** `ELITE MEMBER / 005` (OK)
 - **Biography Paragraphs Rendered:** `6` (expected `6` after paragraph-break fix)
 - **Skill Chips Rendered:** `11` (expected `11`)
@@ -82,30 +82,30 @@
 
 | S.No | Name | Slug | Production URL |
 |---:|---|---|---|
-| 1 | Lokshana Senthilkumar | `lokshana-senthilkumar` | https://eliteclub-rec.netlify.app/members/lokshana-senthilkumar |
-| 2 | Moheth Prabakar A | `moheth-prabakar-a` | https://eliteclub-rec.netlify.app/members/moheth-prabakar-a |
-| 3 | Pratul V | `pratul-v` | https://eliteclub-rec.netlify.app/members/pratul-v |
-| 4 | Vaishnavi S | `vaishnavi-s` | https://eliteclub-rec.netlify.app/members/vaishnavi-s |
-| 5 | Gopinath U | `gopinath-u` | https://eliteclub-rec.netlify.app/members/gopinath-u |
-| 6 | Harsidha GS | `harsidha-gs` | https://eliteclub-rec.netlify.app/members/harsidha-gs |
-| 7 | G. Devasena | `g-devasena` | https://eliteclub-rec.netlify.app/members/g-devasena |
-| 8 | S Shashank | `s-shashank` | https://eliteclub-rec.netlify.app/members/s-shashank |
-| 9 | H Vikash | `h-vikash` | https://eliteclub-rec.netlify.app/members/h-vikash |
-| 10 | Surendar S | `surendar-s` | https://eliteclub-rec.netlify.app/members/surendar-s |
-| 11 | Dharshini A | `dharshini-a` | https://eliteclub-rec.netlify.app/members/dharshini-a |
-| 12 | Jishnu V | `jishnu-v` | https://eliteclub-rec.netlify.app/members/jishnu-v |
-| 13 | Ram Karthik | `ram-karthik` | https://eliteclub-rec.netlify.app/members/ram-karthik |
-| 14 | Vairaprabakaran V | `vairaprabakaran-v` | https://eliteclub-rec.netlify.app/members/vairaprabakaran-v |
-| 15 | Catherine Nivedita V | `catherine-nivedita-v` | https://eliteclub-rec.netlify.app/members/catherine-nivedita-v |
-| 16 | Akshaya G | `akshaya-g` | https://eliteclub-rec.netlify.app/members/akshaya-g |
-| 17 | Noorunnisa I | `noorunnisa-i` | https://eliteclub-rec.netlify.app/members/noorunnisa-i |
-| 18 | B. Harshitha | `b-harshitha` | https://eliteclub-rec.netlify.app/members/b-harshitha |
-| 19 | Nithya Sree S.K | `nithya-sree-sk` | https://eliteclub-rec.netlify.app/members/nithya-sree-sk |
-| 20 | Abirami G | `abirami-g` | https://eliteclub-rec.netlify.app/members/abirami-g |
-| 21 | Katrina Maria Arul | `katrina-maria-arul` | https://eliteclub-rec.netlify.app/members/katrina-maria-arul |
-| 22 | Rohith Balaji S | `rohith-balaji-s` | https://eliteclub-rec.netlify.app/members/rohith-balaji-s |
-| 23 | Pradeep NL | `pradeep-nl` | https://eliteclub-rec.netlify.app/members/pradeep-nl |
-| 24 | Nithish K | `nithish-k` | https://eliteclub-rec.netlify.app/members/nithish-k |
-| 25 | Chithra S P | `chithra-s-p` | https://eliteclub-rec.netlify.app/members/chithra-s-p |
-| 26 | Kayalvizhi V | `kayalvizhi-v` | https://eliteclub-rec.netlify.app/members/kayalvizhi-v |
+| 1 | Lokshana Senthilkumar | `lokshana-senthilkumar` | https://eliteclub-rec.vercel.app/members/lokshana-senthilkumar |
+| 2 | Moheth Prabakar A | `moheth-prabakar-a` | https://eliteclub-rec.vercel.app/members/moheth-prabakar-a |
+| 3 | Pratul V | `pratul-v` | https://eliteclub-rec.vercel.app/members/pratul-v |
+| 4 | Vaishnavi S | `vaishnavi-s` | https://eliteclub-rec.vercel.app/members/vaishnavi-s |
+| 5 | Gopinath U | `gopinath-u` | https://eliteclub-rec.vercel.app/members/gopinath-u |
+| 6 | Harsidha GS | `harsidha-gs` | https://eliteclub-rec.vercel.app/members/harsidha-gs |
+| 7 | G. Devasena | `g-devasena` | https://eliteclub-rec.vercel.app/members/g-devasena |
+| 8 | S Shashank | `s-shashank` | https://eliteclub-rec.vercel.app/members/s-shashank |
+| 9 | H Vikash | `h-vikash` | https://eliteclub-rec.vercel.app/members/h-vikash |
+| 10 | Surendar S | `surendar-s` | https://eliteclub-rec.vercel.app/members/surendar-s |
+| 11 | Dharshini A | `dharshini-a` | https://eliteclub-rec.vercel.app/members/dharshini-a |
+| 12 | Jishnu V | `jishnu-v` | https://eliteclub-rec.vercel.app/members/jishnu-v |
+| 13 | Ram Karthik | `ram-karthik` | https://eliteclub-rec.vercel.app/members/ram-karthik |
+| 14 | Vairaprabakaran V | `vairaprabakaran-v` | https://eliteclub-rec.vercel.app/members/vairaprabakaran-v |
+| 15 | Catherine Nivedita V | `catherine-nivedita-v` | https://eliteclub-rec.vercel.app/members/catherine-nivedita-v |
+| 16 | Akshaya G | `akshaya-g` | https://eliteclub-rec.vercel.app/members/akshaya-g |
+| 17 | Noorunnisa I | `noorunnisa-i` | https://eliteclub-rec.vercel.app/members/noorunnisa-i |
+| 18 | B. Harshitha | `b-harshitha` | https://eliteclub-rec.vercel.app/members/b-harshitha |
+| 19 | Nithya Sree S.K | `nithya-sree-sk` | https://eliteclub-rec.vercel.app/members/nithya-sree-sk |
+| 20 | Abirami G | `abirami-g` | https://eliteclub-rec.vercel.app/members/abirami-g |
+| 21 | Katrina Maria Arul | `katrina-maria-arul` | https://eliteclub-rec.vercel.app/members/katrina-maria-arul |
+| 22 | Rohith Balaji S | `rohith-balaji-s` | https://eliteclub-rec.vercel.app/members/rohith-balaji-s |
+| 23 | Pradeep NL | `pradeep-nl` | https://eliteclub-rec.vercel.app/members/pradeep-nl |
+| 24 | Nithish K | `nithish-k` | https://eliteclub-rec.vercel.app/members/nithish-k |
+| 25 | Chithra S P | `chithra-s-p` | https://eliteclub-rec.vercel.app/members/chithra-s-p |
+| 26 | Kayalvizhi V | `kayalvizhi-v` | https://eliteclub-rec.vercel.app/members/kayalvizhi-v |
 
