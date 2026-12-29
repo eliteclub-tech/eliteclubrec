@@ -8,6 +8,7 @@ export default [
       'dist/**',
       '.astro/**',
       '.netlify/**',
+      '.vercel/**',
       'node_modules/**',
       'playwright-report/**',
       'test-results/**',

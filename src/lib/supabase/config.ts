@@ -31,5 +31,5 @@ export function getSiteUrl(fallbackOrigin?: string): string {
   if (fallbackOrigin) {
     return fallbackOrigin.replace(/\/+$/, '');
   }
-  return 'https://elite-club.netlify.app';
+  return 'https://eliteclub-rec.vercel.app';
 }

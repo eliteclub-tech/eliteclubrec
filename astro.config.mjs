@@ -1,20 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import netlify from '@astrojs/netlify';
+import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 
-const siteUrl = process.env.SITE_URL || 'https://elite-club.netlify.app';
+const siteUrl = process.env.SITE_URL || 'https://eliteclub-rec.vercel.app';
 
 export default defineConfig({
   site: siteUrl,
   output: 'server',
-  adapter: netlify({
-    devFeatures: {
-      environmentVariables: false,
-      images: true,
-      edgeFunctions: false,
-    },
-  }),
+  adapter: vercel(),
   security: {
     checkOrigin: true,
   },

@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://elite-club.netlify.app/sitemap.xml
+Sitemap: https://eliteclub-rec.vercel.app/sitemap.xml
